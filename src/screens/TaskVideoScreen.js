@@ -1,0 +1,104 @@
+import * as React from "react";
+import {
+	StyleSheet,
+	Text,
+	View,
+	Dimensions,
+	TouchableOpacity,
+} from "react-native";
+import { Video } from "expo-av";
+import { Icon } from "react-native-elements";
+
+const data = {
+	Title: "Task1: Dr Li Kung",
+	Url: "http://d23dyxeqlo5psv.cloudfront.net/big_buck_bunny.mp4",
+	Instructions: "1. Abcd\n2. Pqrs\n3. Xyz",
+};
+
+
+const TaskVideoScreen = () => {
+	const video = React.useRef(null);
+	const [status, setStatus] = React.useState({});
+	const [mute, setMute] = React.useState(false);
+	const [loop, setLoop] = React.useState(false);
+
+	// console.log(status.isMuted);
+	return (
+		<View style={styles.container}>
+			<Text style={styles.Title}>{data.Title}</Text>
+
+			<Video
+				ref={video}
+				style={styles.video}
+				source={{
+					uri: data.Url,
+				}}
+				useNativeControls
+				resizeMode="contain"
+				isLooping={loop}
+				isMuted={mute}
+				onPlaybackStatusUpdate={(status) => setStatus(() => status)}
+			/>
+			<View style={styles.buttonsContainer}>
+				<TouchableOpacity
+					style={styles.buttons}
+					onPress={() => setMute((state) => !state)}
+				>
+					<Icon
+						type="material-icons-round"
+						name={mute ? "volume-up" : "volume-off"}
+					/>
+				</TouchableOpacity>
+				<TouchableOpacity
+					style={styles.buttons}
+					onPress={() => setLoop((state) => !state)}
+				>
+					<Icon
+						type="material-icons-round"
+						name="loop"
+						color={loop ? "#000000" : "#808080"}
+					/>
+				</TouchableOpacity>
+			</View>
+			<Text style={styles.head}>Instructions:-</Text>
+			<Text style={styles.instructions}>{data.Instructions}</Text>
+		</View>
+	);
+};
+
+export default TaskVideoScreen;
+
+const styles = StyleSheet.create({
+	container: {
+		flex: 1,
+		flexDirection: "column",
+		justifyContent: "flex-start",
+		margin: 20,
+	},
+	video: {
+		// alignSelf: "center",
+		width: "auto",
+		height: 240,
+	},
+	Title: {
+		fontSize: 25,
+		textAlign: "left",
+	},
+	head: {
+		fontSize: 18,
+		textAlign: "left",
+		color: "#8E97A6",
+	},
+	instructions: {
+		color: "#8E97A6",
+	},
+	buttonsContainer: {
+		flexDirection: "row",
+		justifyContent: "flex-start",
+		// borderWidth:10,
+		// borderColor:"#ff00FF"
+	},
+	buttons: {
+		padding: 10,
+	},
+});
