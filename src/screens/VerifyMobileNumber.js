@@ -1,76 +1,157 @@
-import React, { useState } from "react";
-import {
-	StyleSheet,
-	Text,
-	View,
-	Image,
-	ToastAndroid,
-	TextInput,
-	TouchableOpacity,
-} from "react-native";
-import ScreenContainer from "../screens/ScreenContainer";
-import COLORS from "../constants/colors";
-import ROUTES from "../constants/routes";
-import OTPInputView from "@twotalltotems/react-native-otp-input";
+import React, { useState, useEffect, useContext } from 'react';
+import { StyleSheet, Text, View, Image, ToastAndroid, TouchableOpacity, KeyboardAvoidingView } from 'react-native';
+import ScreenContainer from '../screens/ScreenContainer';
+import COLORS from '../constants/colors';
+import ROUTES from '../constants/routes';
+import OTPInputView from '@twotalltotems/react-native-otp-input';
+import { Dimensions } from 'react-native';
+import { AuthContext } from '../constants/context';
+import { auth, store } from '../constants/firebase';
 
-const VerifyMobileNumber = ({ navigation }) => {
+const windowWidth = Dimensions.get('window').width;
+const windowHeight = Dimensions.get('window').height;
+
+const VerifyMobileNumber = ({ route }) => {
 	const [clearInput, setclearInput] = useState(false);
 	const [code, setCode] = useState();
+	const [seconds, setSeconds] = useState('15');
+	const [isActive, setIsActive] = useState(true);
+	const [isDisabled, setIsDisabled] = useState(true);
+	const { setUser, confirm, user, setUserDetails } = useContext(AuthContext);
 
-	const buttonClickedHandler = () => {
-		console.log("Resend OTP");
+	function reset() {
+		setSeconds('15');
+		setIsActive(true);
+		setIsDisabled(true);
+	}
+
+	useEffect(() => {
+		let interval = null;
+		let val_sec = Number(seconds);
+		if (isActive) {
+			if (val_sec == 0) {
+				clearInterval(interval);
+				setIsActive(false);
+				setIsDisabled(false);
+			}
+			interval = setInterval(() => {
+				var s = String(val_sec - 1).length == 1 ? '0' + String(val_sec - 1) : String(val_sec - 1);
+				setSeconds((seconds) => s);
+			}, 1000);
+		}
+		return () => clearInterval(interval);
+	}, [isActive, seconds]);
+
+	const resendOTP = () => {
+		console.log('Resend OTP');
+		// auth.VerifyMobileNumber(route.params.Number).then((res)=>{console.log(res);})
+		ToastAndroid.show('OTP Sent', ToastAndroid.SHORT);
+		setclearInput(true);
+		reset();
 	};
 
 	const validtateOTP = async (code) => {
 		console.log(`OTP: ${code}`);
-		if (code == "000000") {
-			// navigation.navigate("RootStack");
-      console.log("Navigate to Dashboard");
-		} else {
-			ToastAndroid.show("Invalid OTP", ToastAndroid.SHORT);
-			setCode("");
-			setclearInput(true);
-		}
+		// console.log(confirm);
+
+		confirm
+			.confirm(code)
+			.then((user) => {
+				setUser(user);
+				store
+					.collection('users')
+					.doc(user.user.uid)
+					.get()
+					.then((res) => {
+						console.log(res.data(),res.exists);
+						if (res.exists) {
+							// store
+							// 	.collection('users')
+							// 	.where('number', '==', user.user.phoneNumber)
+							// 	.get()
+							// 	.then((querySnapshot) => {
+							// 		// console.log('Total users: ', querySnapshot.size);
+
+							// 		querySnapshot.forEach((documentSnapshot) => {
+							// 			setUserDetails(documentSnapshot.data());
+							// 			console.log('User ID: ', documentSnapshot.id, documentSnapshot.data());
+							// 		});
+							// 	})
+							// 	.catch((err) => {
+							// 		console.log('error\n' + err);
+							// 	});
+							setUserDetails(res.data());
+							console.log('User Already Exists');
+						} else {
+							console.log(route.params);
+							store
+								.collection('users')
+								.doc(user.user.uid)
+								.set({
+									name: route.params.Name,
+									age: route.params.Age,
+									gender: route.params.Gender == 1 ? 'Male' : 'Female',
+									number: route.params.Number,
+								});
+							setUserDetails({
+								name: route.params.Name,
+								age: route.params.Age,
+								gender: route.params.Gender == 1 ? 'Male' : 'Female',
+								number: route.params.Number,
+							});
+							console.log('New User Added');
+						}
+					})
+					.catch((error) => {
+						console.log(error);
+					});
+				ToastAndroid.show('Validated', ToastAndroid.SHORT);
+				console.log('Navigate to Dashboard');
+				console.log('User Details from OTP Page ', JSON.stringify(user));
+			})
+			.catch((error) => {
+				ToastAndroid.show('Invalid OTP', ToastAndroid.SHORT);
+				console.log(error);
+			});
 	};
 
 	return (
 		<ScreenContainer>
-			<View style={styles.containerTop}>
-				<Image
-					source={require("../../assets/ic_handshake.png")}
-					style={styles.Image}
-				/>
-				<Text style={styles.textHead}>VERIFY MOBILE NUMBER</Text>
-				<Text style={styles.textInfo}>
-					OTP has been sent to you on your mobile number. Please enter
-					it below.
-				</Text>
-				<OTPInputView
-					code={code}
-					onCodeChanged={(code) => {
-						setCode(code);
-						setclearInput(false);
-					}}
-					clearInputs={clearInput}
-					onCodeFilled={(code) => validtateOTP(code)}
-					style={{ width: "80%", height: 200 }}
-					pinCount={6}
-					autoFocusOnLoad
-					// secureTextEntry
-					codeInputFieldStyle={styles.underlineStyleBase}
-					codeInputHighlightStyle={styles.underlineStyleHighLighted}
-				/>
-			</View>
-			<View style={styles.containerBottom}>
-				<Text style={styles.lightText}>Remaining Time</Text>
-				<Text style={styles.timeText}>00:00</Text>
-				<TouchableOpacity
-					onPress={buttonClickedHandler}
-					style={styles.button}
-				>
-					<Text style={styles.buttonText}>Resend OTP</Text>
-				</TouchableOpacity>
-			</View>
+			<KeyboardAvoidingView behavior="padding">
+				<View style={styles.containerTop}>
+					<Image source={require('../../assets/ic_handshake.png')} style={styles.Image} />
+					<Text style={styles.textHead}>VERIFY MOBILE NUMBER</Text>
+					<Text style={styles.textInfo}>
+						OTP has been sent to you on your mobile number. Please enter it below.
+					</Text>
+					<OTPInputView
+						code={code}
+						onCodeChanged={(code) => {
+							setCode(code);
+							setclearInput(false);
+						}}
+						clearInputs={clearInput}
+						onCodeFilled={(code) => validtateOTP(code)}
+						style={{ width: '80%', height: 200 }}
+						pinCount={6}
+						autoFocusOnLoad
+						secureTextEntry
+						codeInputFieldStyle={styles.underlineStyleBase}
+						codeInputHighlightStyle={styles.underlineStyleHighLighted}
+					/>
+				</View>
+				<View style={styles.containerBottom}>
+					<Text style={styles.lightText}>Remaining Time</Text>
+					<Text style={styles.timeText}>00:{seconds}</Text>
+					<TouchableOpacity
+						onPress={resendOTP}
+						style={isDisabled ? styles.buttonDisabled : styles.button}
+						disabled={isDisabled}
+					>
+						<Text style={styles.buttonText}>Resend OTP</Text>
+					</TouchableOpacity>
+				</View>
+			</KeyboardAvoidingView>
 		</ScreenContainer>
 	);
 };
@@ -79,60 +160,72 @@ export default VerifyMobileNumber;
 
 const styles = StyleSheet.create({
 	containerTop: {
-		flex: 1.5,
+		// flex: 1.5,
 		backgroundColor: COLORS.GREEN,
-		alignItems: "center",
-		justifyContent: "center",
+		alignItems: 'center',
+		justifyContent: 'center',
+		height: windowHeight * 0.7,
 	},
 	containerBottom: {
-		flex: 1,
+		// flex: 1,
 		backgroundColor: COLORS.WHITE,
-		alignItems: "center",
-		justifyContent: "center",
+		alignItems: 'center',
+		justifyContent: 'center',
+		height: windowHeight * 0.3,
 		// borderColor: "#4655ff",
 		// borderWidth: 10,
 	},
 	button: {
-		backgroundColor: "grey",
+		backgroundColor: 'grey',
 		borderRadius: 30,
-		width: "75%",
+		width: '75%',
 		height: 50,
-		justifyContent: "center",
-		alignItems: "center",
+		justifyContent: 'center',
+		alignItems: 'center',
 		backgroundColor: COLORS.GREEN,
-		top: "20%",
+		top: windowHeight * 0.05,
+	},
+	buttonDisabled: {
+		backgroundColor: 'grey',
+		borderRadius: 30,
+		width: '75%',
+		height: 50,
+		justifyContent: 'center',
+		alignItems: 'center',
+		backgroundColor: COLORS.GREY,
+		top: windowHeight * 0.05,
 	},
 	buttonText: {
 		fontSize: 25,
 		color: COLORS.WHITE,
 	},
 	timeText: {
-		color: "grey",
+		color: 'grey',
 		fontSize: 20,
 		color: COLORS.GREEN,
-		bottom: "20%",
+		// bottom: "20%",
 	},
 	lightText: {
 		color: COLORS.TEXT_BODY,
 		fontSize: 20,
-		bottom: "20%",
-		justifyContent: "center",
-		alignItems: "center",
+		// bottom: "20%",
+		justifyContent: 'center',
+		alignItems: 'center',
 	},
-	Image: { width: 80, height: 80, marginTop: "15%" },
+	Image: { width: 80, height: 80, marginTop: '15%' },
 	textHead: {
 		fontSize: 25,
 		color: COLORS.WHITE,
-		justifyContent: "center",
-		alignItems: "center",
-		textAlign: "center",
+		justifyContent: 'center',
+		alignItems: 'center',
+		textAlign: 'center',
 		paddingTop: 15,
 	},
 	textInfo: {
-		width: "75%",
+		width: '75%',
 		fontSize: 18,
 		color: COLORS.WHITE,
-		textAlign: "center",
+		textAlign: 'center',
 		paddingTop: 15,
 	},
 	underlineStyleBase: {
@@ -141,7 +234,7 @@ const styles = StyleSheet.create({
 		borderWidth: 0,
 		borderBottomWidth: 3,
 		fontSize: 35,
-		fontWeight: "bold",
+		fontWeight: 'bold',
 	},
 
 	underlineStyleHighLighted: {

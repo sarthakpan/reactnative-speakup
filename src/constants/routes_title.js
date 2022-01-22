@@ -7,7 +7,8 @@ export default ROUTES_TITLE = {
     Search: "Search",
     History: "History",
     Profile: "Profile",
-    Verify: "Verify"
+    Verify: "Verify",
+    EditProfile: "Edit Profile",
   }
   
   

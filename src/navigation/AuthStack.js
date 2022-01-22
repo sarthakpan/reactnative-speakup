@@ -1,5 +1,4 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
 import { createStackNavigator } from "@react-navigation/stack";
 import LoginScreen from "../screens/LoginScreen";
 import RegisterScreen from "../screens/RegisterScreen";
@@ -11,7 +10,7 @@ import ROUTES_TITLE from "../constants/routes_title";
 const Auth = createStackNavigator();
 
 const AuthStack = () => (
-	<Auth.Navigator headerMode="none">
+	<Auth.Navigator screenOptions={{ headerShown: false }}>
 		<Auth.Screen
 			name={ROUTES.Login}
 			component={LoginScreen}

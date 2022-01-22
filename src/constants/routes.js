@@ -12,4 +12,5 @@ export default ROUTES = {
   Search: "search",
   History: "history",
   Profile: "profile",
+  EditProfile: "profile_edit",
 }

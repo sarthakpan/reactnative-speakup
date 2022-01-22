@@ -8,11 +8,12 @@ import {
 } from "react-native";
 import { Video } from "expo-av";
 import { Icon } from "react-native-elements";
+import * as FileSystem from 'expo-file-system';
 
 const data = {
-	Title: "Task1: Dr Li Kung",
-	Url: "http://d23dyxeqlo5psv.cloudfront.net/big_buck_bunny.mp4",
-	Instructions: "1. Abcd\n2. Pqrs\n3. Xyz",
+	Title: 'Task1: Dr Li Kung',
+	Url: `${FileSystem.cacheDirectory}test.mp4`,
+	Instructions: '1. Abcd\n2. Pqrs\n3. Xyz',
 };
 
 

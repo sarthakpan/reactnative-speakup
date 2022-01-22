@@ -1,5 +1,4 @@
 import React from 'react';
-import { Children } from 'react';
 import { StyleSheet, View } from 'react-native'
 
 const ScreenContainer = ({ children }) => (

@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useRef, useState } from 'react';
 import {
 	StyleSheet,
 	Text,
@@ -6,54 +6,97 @@ import {
 	TouchableOpacity,
 	Image,
 	TextInput,
-} from "react-native";
-import ScreenContainer from "../screens/ScreenContainer";
-import { AuthContext } from "../constants/context";
-import COLORS from "../constants/colors";
+	KeyboardAvoidingView,
+	ToastAndroid,
+} from 'react-native';
+import ScreenContainer from '../screens/ScreenContainer';
+import { AuthContext } from '../constants/context';
+import COLORS from '../constants/colors';
 import ROUTES from '../constants/routes';
+import { Dimensions } from 'react-native';
+import { auth, firebaseConfig, store } from '../constants/firebase';
+import { FirebaseRecaptchaVerifierModal } from 'expo-firebase-recaptcha';
+const windowWidth = Dimensions.get('window').width;
+const windowHeight = Dimensions.get('window').height;
 
 const LoginScreen = ({ navigation }) => {
-	const { signIn } = useContext(AuthContext);
-	const [number, onChangeNumber] = React.useState(null);
-	const login = () => {
-		console.log("Loggin Triggered "+String(number));
-		navigation.navigate(ROUTES.Verify);
+	const [number, onChangeNumber] = useState(null);
+	const [countrycode, onChangeCountryCode] = useState('+91');
+	const { setConfirm } = useContext(AuthContext);
+	const recaptchaVerifier = useRef(null);
+
+	const validatePhoneNumber = (phno) => {
+		var regexp = /^\+[0-9]?()[0-9](\s|\S)(\d[0-9]{8,16})$/;
+		return regexp.test(phno);
 	};
-	const signup = () => {
-		console.log("SignUp Triggered");
+	const login = (phno) => {
+		console.log('Loggin Triggered ' + String(phno));
+		if (validatePhoneNumber(phno)) {
+			store
+				.collection('users')
+				.where('number', '==', phno)
+				.get()
+				.then((res) => {
+					if (res.empty) {
+						ToastAndroid.show('User Not Registered', ToastAndroid.SHORT);
+					} else {
+						auth.signInWithPhoneNumber(phno, recaptchaVerifier.current)
+							.then((confirmResult) => {
+								console.log(confirmResult);
+								setConfirm(confirmResult);
+								navigation.navigate(ROUTES.Verify);
+							})
+							.catch((error) => {
+								alert(error.message);
+								console.log(error);
+							});
+					}
+				});
+
+			// auth.verifyPhoneNumber(phno).then((confirmResult) => {
+			// 	console.log(confirmResult);
+			// });
+		} else {
+			ToastAndroid.show('Invalid Phone Number', ToastAndroid.SHORT);
+		}
 	};
+
 	return (
 		<ScreenContainer>
-			<View style={styles.containerTop}>
-				<Image
-					style={styles.Image}
-					source={require("../../assets/ic_handshake.png")}
-				/>
-				<Text style={styles.text}>Speak Up </Text>
-				<TextInput
-					style={styles.input}
-					onChangeText={onChangeNumber}
-					value={number}
-					placeholder="Phone"
-					keyboardType="numeric"
-				/>
-				{/* {console.log(number)} */}
-			</View>
-			<TouchableOpacity
-				onPress={() => login()}
-				style={styles.LoginButton}
-			>
-				<Text style={styles.LoginText}>Login</Text>
-			</TouchableOpacity>
-			<View style={styles.containerBottom}>
-				<Text style={styles.textLight}>Don't have an account?</Text>
-				<TouchableOpacity
-					onPress={() => navigation.navigate(ROUTES.Register)}
-					style={styles.SignupButton}
-				>
-					<Text style={styles.LoginText}>SignUp</Text>
+			<KeyboardAvoidingView behavior="padding">
+				<View style={styles.containerTop}>
+					<Image style={styles.Image} source={require('../../assets/ic_handshake.png')} />
+					<Text style={styles.text}>Speak Up </Text>
+					<View style={styles.inputview}>
+						<TextInput
+							style={styles.inputCountry}
+							onChangeText={onChangeCountryCode}
+							value={countrycode}
+							placeholder="Country Code"
+							keyboardType="phone-pad"
+						/>
+						<TextInput
+							style={styles.input}
+							onChangeText={onChangeNumber}
+							value={number}
+							placeholder="Phone"
+							keyboardType="phone-pad"
+							maxLength={10}
+						/>
+					</View>
+					{/* {console.log(number)} */}
+				</View>
+				<TouchableOpacity onPress={() => login(countrycode + number)} style={styles.LoginButton}>
+					<FirebaseRecaptchaVerifierModal ref={recaptchaVerifier} firebaseConfig={firebaseConfig} />
+					<Text style={styles.LoginText}>Login</Text>
 				</TouchableOpacity>
-			</View>
+				<View style={styles.containerBottom}>
+					<Text style={styles.textLight}>Don't have an account?</Text>
+					<TouchableOpacity onPress={() => navigation.navigate(ROUTES.Register)} style={styles.SignupButton}>
+						<Text style={styles.LoginText}>SignUp</Text>
+					</TouchableOpacity>
+				</View>
+			</KeyboardAvoidingView>
 		</ScreenContainer>
 	);
 };
@@ -61,36 +104,40 @@ const LoginScreen = ({ navigation }) => {
 export default LoginScreen;
 const styles = StyleSheet.create({
 	containerTop: {
-		flex: 1.5,
+		// flex: 1.5,
 		backgroundColor: COLORS.GREEN,
 		// zIndex: 1,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	containerBottom: {
-		flex: 1,
-		backgroundColor: COLORS.WHITE,
-		alignItems: "center",
-		justifyContent: "center",
+		alignItems: 'center',
+		justifyContent: 'center',
 		// borderColor: "#4655ff",
 		// borderWidth: 10,
+		height: windowHeight * 0.7,
+	},
+	containerBottom: {
+		// flex: 1,
+		backgroundColor: COLORS.WHITE,
+		alignItems: 'center',
+		justifyContent: 'center',
+		// borderColor: "#4655ff",
+		// borderWidth: 10,
+		height: windowHeight * 0.3,
 	},
 	textLight: {
 		color: COLORS.GREY,
 		fontSize: 15,
 	},
 	text: {
-		fontWeight: "bold",
+		fontWeight: 'bold',
 		color: COLORS.WHITE,
 		fontSize: 25,
-		bottom: "10%",
+		bottom: '10%',
 	},
 	LoginText: {
 		color: COLORS.GREEN,
 		fontSize: 18,
 	},
 	SignupButton: {
-		fontWeight: "bold",
+		fontWeight: 'bold',
 		color: COLORS.GREEN,
 		fontSize: 25,
 	},
@@ -101,25 +148,37 @@ const styles = StyleSheet.create({
 		width: 125,
 		height: 125,
 		borderRadius: 125,
-		position: "absolute",
-		alignItems: "center",
-		justifyContent: "center",
+		position: 'absolute',
+		alignItems: 'center',
+		justifyContent: 'center',
 		zIndex: 100,
 		flex: 1,
-		right:"35%",
-		top: "51%",
+		right: windowWidth * 0.35,
+		top: windowHeight * 0.62,
 	},
 	Image: {
 		width: 80,
 		height: 80,
-		bottom: "15%",
+		bottom: '15%',
+	},
+	inputview: {
+		flexDirection: 'row',
+		height: '10%',
+	},
+	inputCountry: {
+		width: '20%',
+		borderBottomLeftRadius: 50,
+		borderTopLeftRadius: 50,
+		backgroundColor: COLORS.WHITE,
+		textAlign: 'center',
+		borderRightColor: COLORS.TEXT_BODY,
+		borderRightWidth: 0.2,
 	},
 	input: {
-		width: "80%",
-		height: "10%",
-		borderRadius: 100,
+		width: '70%',
+		borderTopRightRadius: 50,
+		borderBottomRightRadius: 50,
 		backgroundColor: COLORS.WHITE,
-		top: "10%",
-		textAlign: "center",
+		textAlign: 'center',
 	},
 });
