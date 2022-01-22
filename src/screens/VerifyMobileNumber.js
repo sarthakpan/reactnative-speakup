@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useRef } from 'react';
 import { StyleSheet, Text, View, Image, ToastAndroid, TouchableOpacity, KeyboardAvoidingView } from 'react-native';
 import ScreenContainer from '../screens/ScreenContainer';
 import COLORS from '../constants/colors';
@@ -6,7 +6,8 @@ import ROUTES from '../constants/routes';
 import OTPInputView from '@twotalltotems/react-native-otp-input';
 import { Dimensions } from 'react-native';
 import { AuthContext } from '../constants/context';
-import { auth, store } from '../constants/firebase';
+import { auth, store, firebaseConfig } from '../constants/firebase';
+import { FirebaseRecaptchaVerifierModal } from 'expo-firebase-recaptcha';
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
@@ -17,10 +18,11 @@ const VerifyMobileNumber = ({ route }) => {
 	const [seconds, setSeconds] = useState('15');
 	const [isActive, setIsActive] = useState(true);
 	const [isDisabled, setIsDisabled] = useState(true);
-	const { setUser, confirm, user, setUserDetails } = useContext(AuthContext);
+	const { setUser, confirm, user, setUserDetails, setConfirm } = useContext(AuthContext);
+	const recaptchaVerifier = useRef(null);
 
 	function reset() {
-		setSeconds('15');
+		setSeconds('15'); //59
 		setIsActive(true);
 		setIsDisabled(true);
 	}
@@ -44,7 +46,10 @@ const VerifyMobileNumber = ({ route }) => {
 
 	const resendOTP = () => {
 		console.log('Resend OTP');
-		// auth.VerifyMobileNumber(route.params.Number).then((res)=>{console.log(res);})
+		auth.signInWithPhoneNumber(route.params.Number, recaptchaVerifier.current).then((confirmResult) => {
+			setConfirm(confirmResult);
+		});
+		console.log(confirm);
 		ToastAndroid.show('OTP Sent', ToastAndroid.SHORT);
 		setclearInput(true);
 		reset();
@@ -63,7 +68,7 @@ const VerifyMobileNumber = ({ route }) => {
 					.doc(user.user.uid)
 					.get()
 					.then((res) => {
-						console.log(res.data(),res.exists);
+						console.log(res.data(), res.exists);
 						if (res.exists) {
 							// store
 							// 	.collection('users')
@@ -119,6 +124,7 @@ const VerifyMobileNumber = ({ route }) => {
 		<ScreenContainer>
 			<KeyboardAvoidingView behavior="padding">
 				<View style={styles.containerTop}>
+					<FirebaseRecaptchaVerifierModal ref={recaptchaVerifier} firebaseConfig={firebaseConfig} />
 					<Image source={require('../../assets/ic_handshake.png')} style={styles.Image} />
 					<Text style={styles.textHead}>VERIFY MOBILE NUMBER</Text>
 					<Text style={styles.textInfo}>

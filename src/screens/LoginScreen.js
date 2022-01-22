@@ -44,7 +44,7 @@ const LoginScreen = ({ navigation }) => {
 							.then((confirmResult) => {
 								console.log(confirmResult);
 								setConfirm(confirmResult);
-								navigation.navigate(ROUTES.Verify);
+								navigation.navigate(ROUTES.Verify, { Number: phno });
 							})
 							.catch((error) => {
 								alert(error.message);
