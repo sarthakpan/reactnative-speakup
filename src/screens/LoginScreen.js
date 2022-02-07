@@ -34,7 +34,7 @@ const LoginScreen = ({ navigation }) => {
 		if (validatePhoneNumber(phno)) {
 			store
 				.collection('users')
-				.where('number', '==', phno)
+				.where('phno', '==', phno)
 				.get()
 				.then((res) => {
 					if (res.empty) {
@@ -42,9 +42,9 @@ const LoginScreen = ({ navigation }) => {
 					} else {
 						auth.signInWithPhoneNumber(phno, recaptchaVerifier.current)
 							.then((confirmResult) => {
-								console.log(confirmResult);
+								// console.log(confirmResult);
 								setConfirm(confirmResult);
-								navigation.navigate(ROUTES.Verify, { Number: phno });
+								navigation.navigate(ROUTES.Verify, { Phno: phno });
 							})
 							.catch((error) => {
 								alert(error.message);

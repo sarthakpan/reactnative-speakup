@@ -5,30 +5,35 @@ import ROUTES from '../constants/routes';
 import AppStack from '../navigation/AppStack';
 import AuthStack from '../navigation/AuthStack';
 import { auth } from '../constants/firebase';
-import * as FileSystem from 'expo-file-system';
-
+// import * as FileSystem from 'expo-file-system';
+import { download } from '../constants/headless';
 const RootStack = createStackNavigator();
 
 const RootStackScreen = () => {
-	const download = () => {
-		// console.log('Download Triggered');
-		// const fileUri = `${FileSystem.cacheDirectory}test.mp4`;
-		// FileSystem.downloadAsync('http://d23dyxeqlo5psv.cloudfront.net/big_buck_bunny.mp4', fileUri)
-		// 	.then(({ uri }) => {
-		// 		console.log('Finished downloading to ', uri);
-		// 	})
-		// 	.catch((error) => {
-		// 		console.error(error);
-		// 	});
-
-		// if (downloadedFile.status != 200) {
-		// 	console.log('Download Failed', downloadedFile.status, fileUri);
-		// }
-	};
-	const { user } = useContext(AuthContext);
-	const [loggedIn, setLoggedin] = useState(null);
-	auth.onAuthStateChanged((user) => {
-		if (user) {
+	// const download = () => {
+	// 	console.log('Download Function');
+	// 	const path = FileSystem.cacheDirectory + 'test.mp4';
+	// 	FileSystem.getInfoAsync(path).then((info) => {
+	// 		if (!info.exists) {
+	// 			console.log('Download Triggered', info);
+	// 			FileSystem.downloadAsync('http://d23dyxeqlo5psv.cloudfront.net/big_buck_bunny.mp4', path)
+	// 				.then(({ uri }) => {
+	// 					console.log('Finished downloading to ', uri);
+	// 				})
+	// 				.catch((error) => {
+	// 					console.error(error);
+	// 				});
+	// 		}
+	// 	});
+	// 	// if (downloadedFile.status != 200) {
+	// 	// 	console.log('Download Failed', downloadedFile.status, fileUri);
+	// 	// }
+	// };
+	const { user, setLoggedin,loggedIn } = useContext(AuthContext);
+	
+	auth.onAuthStateChanged((usr) => {
+		// console.log(user);
+		if (usr && user!=null) {
 			setLoggedin(true);
 		} else {
 			setLoggedin(false);

@@ -45,18 +45,18 @@ const VerifyMobileNumber = ({ route }) => {
 	}, [isActive, seconds]);
 
 	const resendOTP = () => {
-		console.log('Resend OTP');
+		// console.log('Resend OTP');
 		auth.signInWithPhoneNumber(route.params.Number, recaptchaVerifier.current).then((confirmResult) => {
 			setConfirm(confirmResult);
 		});
-		console.log(confirm);
+		// console.log(confirm);
 		ToastAndroid.show('OTP Sent', ToastAndroid.SHORT);
 		setclearInput(true);
 		reset();
 	};
 
 	const validtateOTP = async (code) => {
-		console.log(`OTP: ${code}`);
+		// console.log(`OTP: ${code}`);
 		// console.log(confirm);
 
 		confirm
@@ -68,7 +68,7 @@ const VerifyMobileNumber = ({ route }) => {
 					.doc(user.user.uid)
 					.get()
 					.then((res) => {
-						console.log(res.data(), res.exists);
+						// console.log(res.data(), res.exists);
 						if (res.exists) {
 							// store
 							// 	.collection('users')
@@ -86,9 +86,9 @@ const VerifyMobileNumber = ({ route }) => {
 							// 		console.log('error\n' + err);
 							// 	});
 							setUserDetails(res.data());
-							console.log('User Already Exists');
+							// console.log('User Already Exists');
 						} else {
-							console.log(route.params);
+							// console.log(route.params);
 							store
 								.collection('users')
 								.doc(user.user.uid)
@@ -96,23 +96,23 @@ const VerifyMobileNumber = ({ route }) => {
 									name: route.params.Name,
 									age: route.params.Age,
 									gender: route.params.Gender == 1 ? 'Male' : 'Female',
-									number: route.params.Number,
+									phno: route.params.Phno,
 								});
 							setUserDetails({
 								name: route.params.Name,
 								age: route.params.Age,
 								gender: route.params.Gender == 1 ? 'Male' : 'Female',
-								number: route.params.Number,
+								phno: route.params.Phno,
 							});
-							console.log('New User Added');
+							// console.log('New User Added');
 						}
 					})
 					.catch((error) => {
 						console.log(error);
 					});
 				ToastAndroid.show('Validated', ToastAndroid.SHORT);
-				console.log('Navigate to Dashboard');
-				console.log('User Details from OTP Page ', JSON.stringify(user));
+				// console.log('Navigate to Dashboard');
+				// console.log('User Details from OTP Page ', JSON.stringify(user));
 			})
 			.catch((error) => {
 				ToastAndroid.show('Invalid OTP', ToastAndroid.SHORT);

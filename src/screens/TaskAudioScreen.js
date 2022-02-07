@@ -12,15 +12,15 @@ import {
 import { Video } from "expo-av";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 
-const data = {
-	Title: "Task2: Dr Li Kung",
-	Url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
-	Thumbnail:
-		"https://imgsv.imaging.nikon.com/lineup/dslr/df/img/sample/img_01.jpg",
-	Instructions: "1. Abcd\n2. Pqrs\n3. Xyz",
-};
+// const data = {
+// 	Title: "Task2: Dr Li Kung",
+// 	Url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+// 	Thumbnail:
+// 		"https://imgsv.imaging.nikon.com/lineup/dslr/df/img/sample/img_01.jpg",
+// 	Instructions: "1. Abcd\n2. Pqrs\n3. Xyz",
+// };
 
-const TaskAudioScreen = () => {
+const TaskAudioScreen = ({ route }) => {
 	const video = useRef(null);
 	const [status, setStatus] = React.useState({});
     function PlayButton(props) {
@@ -36,21 +36,14 @@ const TaskAudioScreen = () => {
 
 	return (
 		<SafeAreaView style={styles.container}>
-			<View style={styles.trackname}>
-				<Text
-					style={[
-						styles.textDark,
-						{ fontSize: 20, fontWeight: "500" },
-					]}
-				>
-					{data.Title}
-				</Text>
-			</View>
-			<View style={{ alignItems: "center" }}>
+			{/* <View style={styles.trackname}>
+				<Text style={[styles.textDark, { fontSize: 20, fontWeight: '500' }]}>{route.params.t.Title}</Text>
+			</View> */}
+			<View style={{ alignItems: 'center' }}>
 				<Image
 					style={styles.Thumbnail}
 					source={{
-						uri: data.Thumbnail,
+						uri: route.params.t.Thumbnail,
 					}}
 				/>
 
@@ -58,7 +51,7 @@ const TaskAudioScreen = () => {
 					ref={video}
 					style={styles.cover}
 					source={{
-						uri: data.Url,
+						uri: route.params.t.Url,
 					}}
 					audioOnly
 					useNativeControls
@@ -99,27 +92,17 @@ const TaskAudioScreen = () => {
 				</TouchableOpacity>
 				<TouchableOpacity
 					style={styles.playButtonContainer}
-					onPress={() =>
-						status.isPlaying
-							? video.current.pauseAsync()
-							: video.current.playAsync()
-					}
+					onPress={() => (status.isPlaying ? video.current.pauseAsync() : video.current.playAsync())}
 				>
-					<FontAwesome
-						name={status.isPlaying ? "pause" : "play"}
-						size={20}
-						color="#3D425C"
-					/>
+					<FontAwesome name={status.isPlaying ? 'pause' : 'play'} size={20} color="#3D425C" />
 				</TouchableOpacity>
 				<TouchableOpacity onPress={() => onForward()}>
 					<FontAwesome name="forward" size={20} color="#93A8B3" />
 				</TouchableOpacity>
 			</View>
 			<View style={styles.titleContainer}>
-				<Text style={[styles.text, { fontSize: 18 }]}>
-					Instructions:-
-				</Text>
-				<Text style={styles.textLight}>{data.Instructions}</Text>
+				<Text style={[styles.text, { fontSize: 18 }]}>Instructions:-</Text>
+				<Text style={styles.textLight}>{route.params.t.Instructions}</Text>
 			</View>
 		</SafeAreaView>
 	);

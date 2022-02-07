@@ -13,4 +13,5 @@ export default ROUTES = {
   History: "history",
   Profile: "profile",
   EditProfile: "profile_edit",
+  Booking: "booking",
 }

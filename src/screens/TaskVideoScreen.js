@@ -8,16 +8,16 @@ import {
 } from "react-native";
 import { Video } from "expo-av";
 import { Icon } from "react-native-elements";
-import * as FileSystem from 'expo-file-system';
+// import * as FileSystem from 'expo-file-system';
 
-const data = {
-	Title: 'Task1: Dr Li Kung',
-	Url: `${FileSystem.cacheDirectory}test.mp4`,
-	Instructions: '1. Abcd\n2. Pqrs\n3. Xyz',
-};
+// const data = {
+// 	Title: 'Task1: Dr Li Kung',
+// 	Url: `${FileSystem.cacheDirectory}test.mp4`,
+// 	Instructions: '1. Abcd\n2. Pqrs\n3. Xyz',
+// };
 
 
-const TaskVideoScreen = () => {
+const TaskVideoScreen = ({ route }) => {
 	const video = React.useRef(null);
 	const [status, setStatus] = React.useState({});
 	const [mute, setMute] = React.useState(false);
@@ -26,13 +26,13 @@ const TaskVideoScreen = () => {
 	// console.log(status.isMuted);
 	return (
 		<View style={styles.container}>
-			<Text style={styles.Title}>{data.Title}</Text>
+			{/* <Text style={styles.Title}>{route.params.t.Title}</Text> */}
 
 			<Video
 				ref={video}
 				style={styles.video}
 				source={{
-					uri: data.Url,
+					uri: route.params.t.Url,
 				}}
 				useNativeControls
 				resizeMode="contain"
@@ -41,28 +41,16 @@ const TaskVideoScreen = () => {
 				onPlaybackStatusUpdate={(status) => setStatus(() => status)}
 			/>
 			<View style={styles.buttonsContainer}>
-				<TouchableOpacity
-					style={styles.buttons}
-					onPress={() => setMute((state) => !state)}
-				>
-					<Icon
-						type="material-icons-round"
-						name={mute ? "volume-up" : "volume-off"}
-					/>
+				<TouchableOpacity style={styles.buttons} onPress={() => setMute((state) => !state)}>
+					<Icon type="material-icons-round" name={mute ? 'volume-up' : 'volume-off'} />
 				</TouchableOpacity>
-				<TouchableOpacity
-					style={styles.buttons}
-					onPress={() => setLoop((state) => !state)}
-				>
-					<Icon
-						type="material-icons-round"
-						name="loop"
-						color={loop ? "#000000" : "#808080"}
-					/>
+				<TouchableOpacity style={styles.buttons} onPress={() => setLoop((state) => !state)}>
+					<Icon type="material-icons-round" name="loop" color={loop ? '#000000' : '#808080'} />
 				</TouchableOpacity>
 			</View>
 			<Text style={styles.head}>Instructions:-</Text>
-			<Text style={styles.instructions}>{data.Instructions}</Text>
+			<Text style={styles.instructions}>{route.params.t.Instructions}</Text>
+			<Text>{route.params.t.doctor_name}</Text>
 		</View>
 	);
 };

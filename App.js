@@ -16,7 +16,12 @@ import ROUTES from "./src/constants/routes";
 import AppStack from "./src/navigation/AppStack";
 import RootStackScreen from "./src/navigation/RootStack";
 
-LogBox.ignoreLogs(['Setting a timer', 'Clipboard has been extracted']);
+LogBox.ignoreLogs([
+	'Setting a timer',
+	'Clipboard has been extracted',
+	'Encountered two children with the same key',
+	'key',
+]);
 
 const Stack = createStackNavigator();
 

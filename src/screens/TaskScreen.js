@@ -4,48 +4,64 @@ import { StyleSheet, Text, View } from "react-native";
 import { Card, Badge } from "react-native-elements";
 import ROUTES from "../constants/routes";
 import ScreenContainer from "../screens/ScreenContainer";
+import * as FileSystem from 'expo-file-system';
 
 const tasks = [
-  {
-    index: "1",
-    doctor_name: "Dr Li Kung",
-    duration: "4 mins",
-    details: "lorem dummy",
-    status: "In Progress",
-    badge_status: "warning",
-    color_id: "yellow",
-    type: "video"
-  },
-  {
-    index: "2",
-    doctor_name: "Dr Li Kung",
-    duration: "40 mins",
-    details: "habi jabi",
-    status: "Not Started",
-    badge_status: "error",
-    color_id: "red",
-    type: "audio",
-  },
-  {
-    index: "3",
-    doctor_name: "Dr Li Kung",
-    duration: "40 mins",
-    details: "habi jabi",
-    status: "Completed",
-    badge_status: "success",
-    color_id: "green",
-    type: "audio",
-  },
-  {
-    index: "4",
-    doctor_name: "Dr Li Kung",
-    duration: "400 mins",
-    details: "habi jabi",
-    status: "Not Started",
-    badge_status: "error",
-    color_id: "red",
-    type: "audio",
-  },
+	{
+		index: '1',
+		doctor_name: 'Dr Li Kung',
+		duration: '4 mins',
+		details: 'lorem dummy',
+		status: 'In Progress',
+		Title: 'Task1: Dr Li Kung',
+		Url: `${FileSystem.cacheDirectory}test.mp4`,
+		Instructions: '1. Abcd\n2. Pqrs\n3. Xyz',
+		badge_status: 'warning',
+		color_id: 'yellow',
+		type: 'video',
+	},
+	{
+		index: '2',
+		doctor_name: 'Dr Li Kung',
+		duration: '40 mins',
+		details: 'habi jabi',
+		status: 'Not Started',
+		Title: 'Task2: Dr Li Kung',
+		Url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+		Thumbnail: 'https://imgsv.imaging.nikon.com/lineup/dslr/df/img/sample/img_01.jpg',
+		Instructions: '1. Abcd\n2. Pqrs\n3. Xyz',
+		badge_status: 'error',
+		color_id: 'red',
+		type: 'audio',
+	},
+	{
+		index: '3',
+		doctor_name: 'Dr Li Kung',
+		duration: '40 mins',
+		details: 'habi jabi',
+		status: 'Completed',
+		Title: 'Task3: Dr Li Kung',
+		Url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+		Thumbnail: 'https://imgsv.imaging.nikon.com/lineup/dslr/df/img/sample/img_01.jpg',
+		Instructions: '1. Abcd\n2. Pqrs\n3. Xyz',
+		badge_status: 'success',
+		color_id: 'green',
+		type: 'audio',
+	},
+	{
+		index: '4',
+		doctor_name: 'Dr Li Kung',
+		duration: '400 mins',
+		details: 'habi jabi',
+		status: 'Not Started',
+		Title: 'Task4: Dr Li Kung',
+		Url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+		Thumbnail: 'https://imgsv.imaging.nikon.com/lineup/dslr/df/img/sample/img_01.jpg',
+		Instructions: '1. Abcd\n2. Pqrs\n3. Xyz',
+		badge_status: 'error',
+		color_id: 'red',
+		type: 'audio',
+	},
 ];
 
 const styling = {
@@ -58,7 +74,7 @@ const TaskScreen = ({ navigation }) => (
   <ScreenContainer>
     {tasks.map((t, i) => {
       return (
-        <TouchableOpacity key={i} onPress={()=>navigation.push(t.type=='audio' ? ROUTES.TaskAudio : ROUTES.TaskVideo)}>
+        <TouchableOpacity key={i} onPress={()=>navigation.push(t.type=='audio' ? ROUTES.TaskAudio : ROUTES.TaskVideo, {t})} >
           <Card  containerStyle={{ padding: 10 }}>
             <Text>
               Task {t.index} : {t.doctor_name}

@@ -5,7 +5,7 @@ export const AuthProvider = ({ children }) => {
 	const [user, setUser] = useState(null);
 	const [userDetails, setUserDetails] = useState(null);
 	const [confirm, setConfirm] = useState(null);
-
+	const [loggedIn, setLoggedin] = useState(null);
 	return (
 		<AuthContext.Provider
 			value={{
@@ -14,7 +14,9 @@ export const AuthProvider = ({ children }) => {
 				userDetails,
 				setUserDetails,
 				confirm,
-				setConfirm
+				setConfirm,
+				loggedIn,
+				setLoggedin,
 				// login: async (email, password) => {
 				// 	try {
 				// 		await auth().signInWithEmailAndPassword(

@@ -1,9 +1,18 @@
 import { useRef, useState, useContext } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, Image, TextInput, KeyboardAvoidingView, ToastAndroid } from 'react-native';
+import {
+	StyleSheet,
+	Text,
+	View,
+	TouchableOpacity,
+	Image,
+	TextInput,
+	KeyboardAvoidingView,
+	ToastAndroid,
+} from 'react-native';
 import ScreenContainer from '../screens/ScreenContainer';
 import { AuthContext } from '../constants/context';
 import { Dimensions } from 'react-native';
-import ModalDropdown from 'react-native-modal-dropdown';
+import { Dropdown } from 'react-native-element-dropdown';
 import { auth, firebaseConfig } from '../constants/firebase';
 import { FirebaseRecaptchaVerifierModal } from 'expo-firebase-recaptcha';
 
@@ -11,7 +20,6 @@ const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
 
 const RegisterScreen = ({ navigation }) => {
-
 	const [name, onChangeName] = useState(null);
 	const [age, onChangeAge] = useState(null);
 	const [gender, onChangeGender] = useState(null);
@@ -25,7 +33,9 @@ const RegisterScreen = ({ navigation }) => {
 		return regexp.test(phno);
 	};
 	const SignUp = () => {
-		console.log(`Registration Triggered- Name:${name}, Age:${age}, Gender:${gender}, Nunber:${countrycode+number}`);
+		console.log(
+			`Registration Triggered- Name:${name}, Age:${age}, Gender:${gender}, Nunber:${countrycode + number}`
+		);
 
 		if (validatePhoneNumber(countrycode + number)) {
 			auth.signInWithPhoneNumber(countrycode + number, recaptchaVerifier.current)
@@ -36,7 +46,7 @@ const RegisterScreen = ({ navigation }) => {
 						Name: name,
 						Age: age,
 						Gender: gender,
-						Number: countrycode + number,
+						Phno: countrycode + number,
 					});
 				})
 				.catch((error) => {
@@ -66,7 +76,7 @@ const RegisterScreen = ({ navigation }) => {
 						placeholder="Age"
 						keyboardType="numeric"
 					/>
-					<ModalDropdown
+					{/* <ModalDropdown
 						options={['Female', 'Male  ']}
 						defaultValue="Gender"
 						onSelect={onChangeGender}
@@ -75,6 +85,24 @@ const RegisterScreen = ({ navigation }) => {
 						itemStyle={styles.item}
 						dropdownStyle={styles.dropdownContainer}
 						dropdownTextStyle={styles.item}
+					/> */}
+					<Dropdown
+						style={styles.input}
+						placeholderStyle={styles.item}
+						selectedTextStyle={styles.selectedTextStyle}
+						containerStyle={styles.dropdown}
+						data={[
+							{ label: 'Male', value: 'Male' },
+							{ label: 'Female', value: 'Female' },
+						]}
+						maxHeight={100}
+						labelField="label"
+						valueField="value"
+						placeholder="Gender"
+						value={gender}
+						onChange={(item) => {
+							onChangeGender(item.value);
+						}}
 					/>
 					<View style={styles.inputview}>
 						<TextInput
@@ -159,6 +187,7 @@ const styles = StyleSheet.create({
 		textAlign: 'center',
 		borderRightColor: COLORS.TEXT_BODY,
 		borderRightWidth: 0.2,
+		fontSize: 16,
 	},
 	inputNumber: {
 		width: '80%',
@@ -166,6 +195,7 @@ const styles = StyleSheet.create({
 		borderBottomRightRadius: 50,
 		backgroundColor: COLORS.WHITE,
 		textAlign: 'center',
+		fontSize: 16,
 	},
 	input: {
 		width: '80%',
@@ -177,13 +207,27 @@ const styles = StyleSheet.create({
 		textAlign: 'center',
 		alignItems: 'center',
 		justifyContent: 'center',
+		fontSize: 16,
 	},
 	inputview: {
 		flexDirection: 'row',
 		width: '80%',
 		height: '10%',
 		marginTop: 10,
-		marginBottom: 10
+		marginBottom: 10,
+	},
+	dropdown: {
+		borderRadius: 10,
+		backgroundColor: COLORS.WHITE,
+		fontSize: 16,
+		padding: 5
+	},
+	selectedTextStyle: {
+		color: 'black',
+		textAlign: 'center',
+		alignItems: 'center',
+		justifyContent: 'center',
+		fontSize: 16,
 	},
 	button: {
 		backgroundColor: 'grey',
@@ -225,14 +269,6 @@ const styles = StyleSheet.create({
 		color: COLORS.WHITE,
 		textAlign: 'center',
 		paddingTop: 15,
-	},
-	dropdownContainer: {
-		height: 100,
-		// width: windowWidth * 0.7,
-		alignItems: 'center',
-		justifyContent: 'center',
-		position: 'absolute',
-		marginLeft: -(windowWidth * 0.2),
 	},
 	item: {
 		fontSize: 15,

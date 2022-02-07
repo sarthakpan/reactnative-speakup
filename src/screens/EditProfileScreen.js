@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import {
 	StyleSheet,
 	Text,
@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
+import { Dropdown } from 'react-native-element-dropdown';
 import Feather from 'react-native-vector-icons/Feather';
 import COLORS from '../constants/colors';
 import { store } from '../constants/firebase';
@@ -31,25 +32,30 @@ const EditProfileScreen = ({ navigation }) => {
 	const [name, onChangeName] = useState(userDetails.name);
 	const [age, onChangeAge] = useState(userDetails.age);
 	const [gender, onChangeGender] = useState(userDetails.gender);
-	const [number, onChangeNumber] = useState(userDetails.number);
+	const [number, onChangeNumber] = useState(userDetails.phno);
 	const [email, onChangeEmail] = useState(userDetails.email);
+	const [pincode, onChangePinCode] = useState(userDetails.pincode);
+	const [state, onChangeState] = useState(userDetails.state);
 	const [country, onChangeCountry] = useState(userDetails.country);
 	const [city, onChangeCity] = useState(userDetails.city);
-	const [isActive, onChangeIsActive] = useState(false);
-	const activateSubmit = () =>{
-		onChangeIsActive(true);
-	}
-
+	const [isActive, onChangeIsActive] = useState(true);
+	const [cityList, onChangeCityList] = useState([]);
+	const activateSubmit = () => {
+		onChangeIsActive(false);
+	};
+	// https://api.postalpincode.in/pincode/
 	const Submit = () => {
-		console.log(name, age, gender, number, email, country);
+		console.log(name, age, gender, number, email, country, city);
 		store.collection('users').doc(user.user.uid).update({
 			name: name,
 			age: age,
 			gender: gender,
-			number: number,
+			phno: number,
 			email: email,
-			country: country,
+			pincode: pincode,
+			state: state,
 			city: city,
+			country: country
 		});
 		setUserDetails({
 			name,
@@ -57,8 +63,10 @@ const EditProfileScreen = ({ navigation }) => {
 			gender,
 			number,
 			email,
-			country,
+			pincode,
+			state,
 			city,
+			country
 		});
 		navigation.navigate(ROUTES.Profile);
 	};
@@ -115,7 +123,36 @@ const EditProfileScreen = ({ navigation }) => {
 	// 		</TouchableOpacity>
 	// 	</View>
 	// );
-
+	const validatePinNumber = (pin) => {
+		var regexp = /^[1-9]{1}[0-9]{2}\s{0,1}[0-9]{3}$/;
+		return regexp.test(pin);
+	};
+	 useEffect(() => {
+			setTimeout(() => {getLocationFromApi()},1);
+			// console.log(pincode);
+		}, [pincode]);
+	const getLocationFromApi = async () => {
+		try {
+			if (validatePinNumber(pincode)) {
+				const response = await fetch('https://api.postalpincode.in/pincode/' + pincode);
+				const json = await response.json();
+				// console.log(json[0]['PostOffice']);
+				onChangeCountry(json[0]['PostOffice'][0]['Country']);
+				onChangeState(json[0]['PostOffice'][0]['State']);
+				let temp = []
+				json[0]['PostOffice'].forEach((element) => {
+					// console.log(element);
+					temp.push({ label: element['Block'], value: element['Block'] });
+				});
+				onChangeCityList([...new Map(temp.map((item) => [item['label'], item])).values()]);
+				// console.log(cityList);
+				// console.log([...new Map(cityList.map((item) => [item['label'], item])).values()]);
+			}
+		} catch (error) {
+			console.error(error);
+		}
+	};
+	// getLocationFromApi();
 	return (
 		<KeyboardAvoidingView behavior="position">
 			<View style={styles.container}>
@@ -190,8 +227,10 @@ const EditProfileScreen = ({ navigation }) => {
 						placeholder="Age"
 						placeholderTextColor="#666666"
 						autoCorrect={false}
+						keyboardType="number-pad"
 						onChangeText={onChangeAge}
-						value={userDetails.age}
+						onChange={activateSubmit}
+						value={age}
 						style={[
 							styles.textInput,
 							{
@@ -200,20 +239,40 @@ const EditProfileScreen = ({ navigation }) => {
 						]}
 					/>
 				</View>
-				<View style={styles.action}>
+
+				<View style={styles.action2}>
 					<FontAwesome name="venus-mars" color={'black'} size={20} />
-					<TextInput
+					{/* <TextInput
 						placeholder="Gender"
 						placeholderTextColor="#666666"
 						autoCorrect={false}
 						onChangeText={onChangeGender}
-						value={userDetails.gender}
+						onChange={activateSubmit}
+						value={gender}
 						style={[
 							styles.textInput,
 							{
 								color: 'black',
 							},
 						]}
+					/> */}
+					<Dropdown
+						style={styles.input}
+						placeholderStyle={styles.item}
+						selectedTextStyle={styles.selectedTextStyle}
+						containerStyle={styles.dropdown}
+						data={[
+							{ label: 'Male', value: 'Male' },
+							{ label: 'Female', value: 'Female' },
+						]}
+						maxHeight={130}
+						labelField="label"
+						valueField="value"
+						placeholder="Gender"
+						value={gender}
+						onChange={(item) => {
+							onChangeGender(item.value);
+						}}
 					/>
 				</View>
 				<View style={styles.action}>
@@ -224,7 +283,8 @@ const EditProfileScreen = ({ navigation }) => {
 						keyboardType="number-pad"
 						autoCorrect={false}
 						onChangeText={onChangeNumber}
-						value={userDetails.number}
+						onChange={activateSubmit}
+						value={number}
 						style={[
 							styles.textInput,
 							{
@@ -241,7 +301,83 @@ const EditProfileScreen = ({ navigation }) => {
 						keyboardType="email-address"
 						autoCorrect={false}
 						onChangeText={onChangeEmail}
-						value={userDetails.email}
+						onChange={activateSubmit}
+						value={email}
+						style={[
+							styles.textInput,
+							{
+								color: 'black',
+							},
+						]}
+					/>
+				</View>
+				<View style={styles.action}>
+					<Icon name="map-marker-outline" color={'black'} size={20} />
+					<TextInput
+						placeholder="Pin Code"
+						placeholderTextColor="#666666"
+						autoCorrect={false}
+						maxLength={6}
+						onChangeText={(value) => {
+							onChangePinCode(value);
+							// getLocationFromApi();
+						}}
+						onChange={() => {
+							activateSubmit();
+							// getLocationFromApi();
+						}}
+						value={pincode}
+						style={[
+							styles.textInput,
+							{
+								color: 'black',
+							},
+						]}
+					/>
+				</View>
+				<View style={styles.action2}>
+					<Icon name="city" color={'black'} size={20} />
+					{/* <TextInput
+						placeholder="City"
+						placeholderTextColor="#666666"
+						autoCorrect={false}
+						onChangeText={onChangeCity}
+						onChange={activateSubmit}
+						value={city}
+						style={[
+							styles.textInput,
+							{
+								color: 'black',
+							},
+						]}
+					/> */}
+					<Dropdown
+						style={styles.input}
+						placeholderStyle={styles.item}
+						selectedTextStyle={styles.selectedTextStyle}
+						containerStyle={styles.dropdown}
+						data={cityList}
+						maxHeight={130}
+						labelField="label"
+						valueField="value"
+						placeholder="City"
+						value={city}
+						onChange={(item) => {
+							onChangeCity(item.value);
+							// console.log(city);
+						}}
+					/>
+				</View>
+
+				<View style={styles.action}>
+					<Icon name="map" color={'black'} size={20} />
+					<TextInput
+						placeholder="State"
+						placeholderTextColor="#666666"
+						autoCorrect={false}
+						onChangeText={onChangeState}
+						onChange={activateSubmit}
+						value={state}
 						style={[
 							styles.textInput,
 							{
@@ -257,7 +393,8 @@ const EditProfileScreen = ({ navigation }) => {
 						placeholderTextColor="#666666"
 						autoCorrect={false}
 						onChangeText={onChangeCountry}
-						value={userDetails.country}
+						onChange={activateSubmit}
+						value={country}
 						style={[
 							styles.textInput,
 							{
@@ -266,24 +403,11 @@ const EditProfileScreen = ({ navigation }) => {
 						]}
 					/>
 				</View>
-				<View style={styles.action}>
-					<Icon name="map-marker-outline" color={'black'} size={20} />
-					<TextInput
-						placeholder="City"
-						placeholderTextColor="#666666"
-						autoCorrect={false}
-						onChangeText={onChangeCity}
-						value={userDetails.city}
-						style={[
-							styles.textInput,
-							{
-								color: 'black',
-							},
-						]}
-					/>
-				</View>
-
-				<TouchableOpacity style={styles.commandButton} onPress={Submit} disabled={isActive}>
+				<TouchableOpacity
+					style={isActive ? styles.buttonDisabled : styles.button}
+					onPress={Submit}
+					disabled={isActive}
+				>
 					<Text style={styles.panelButtonTitle}>Submit</Text>
 				</TouchableOpacity>
 			</View>
@@ -393,13 +517,7 @@ const styles = StyleSheet.create({
 	container: {
 		margin: '10%',
 	},
-	commandButton: {
-		padding: 15,
-		borderRadius: 10,
-		backgroundColor: COLORS.GREEN,
-		alignItems: 'center',
-		marginTop: 10,
-	},
+
 	panel: {
 		padding: 20,
 		backgroundColor: '#FFFFFF',
@@ -455,13 +573,41 @@ const styles = StyleSheet.create({
 		color: 'white',
 		width: 80,
 	},
+	button: {
+		borderRadius: 30,
+		height: 50,
+		justifyContent: 'center',
+		alignItems: 'center',
+		backgroundColor: COLORS.GREEN,
+	},
+	buttonDisabled: {
+		borderRadius: 30,
+		height: 50,
+		justifyContent: 'center',
+		alignItems: 'center',
+		backgroundColor: COLORS.GREY,
+	},
+	commandButton: {
+		padding: 15,
+		borderRadius: 10,
+		backgroundColor: COLORS.GREEN,
+		alignItems: 'center',
+		marginTop: 10,
+	},
 	action: {
 		flexDirection: 'row',
 		marginTop: 10,
 		marginBottom: 10,
-		borderBottomWidth: 1,
-		borderBottomColor: '#f2f2f2',
+		// borderBottomWidth: 1,
+		// borderBottomColor: '#f2f2f2',
 		paddingBottom: 5,
+	},
+	action2: {
+		flexDirection: 'row',
+		marginBottom: 10,
+		paddingBottom: 5,
+		alignItems: 'center',
+		justifyContent: 'center',
 	},
 	actionError: {
 		flexDirection: 'row',
@@ -479,5 +625,40 @@ const styles = StyleSheet.create({
 		borderRadius: 100,
 		backgroundColor: COLORS.WHITE,
 		height: 40,
+	},
+	item: {
+		// fontSize: 10,
+		// color: COLORS.RED,
+		// textAlign: 'center',
+		// width: windowWidth * 0.5,
+		// height: 50,
+		marginLeft: 20,
+	},
+	dropdown: {
+		borderRadius: 10,
+		// backgroundColor: COLORS.GREEN,
+		// fontSize: 10,
+		height: 20,
+		padding: 5,
+	},
+	selectedTextStyle: {
+		color: 'black',
+		marginLeft: 20,
+		// textAlign: 'center',
+		// alignItems: 'center',
+		// justifyContent: 'center',
+		// fontSize: 10,
+	},
+	input: {
+		width: '88%',
+		height: 40,
+		borderRadius: 100,
+		backgroundColor: COLORS.WHITE,
+		marginLeft: '5%',
+		// marginBottom: 10,
+		// textAlign: 'center',
+		// alignItems: 'center',
+		// justifyContent: 'center',
+		// fontSize: 16,
 	},
 });

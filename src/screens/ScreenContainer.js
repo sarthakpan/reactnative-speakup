@@ -1,8 +1,11 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native'
+import { StyleSheet, View, StatusBar } from 'react-native';
 
 const ScreenContainer = ({ children }) => (
-    <View style={styles.container}>{ children }</View>
+	<View style={styles.container}>
+		<StatusBar barStyle="dark-content" hidden={false} translucent={true} />
+		{children}
+	</View>
 );
 
 export default ScreenContainer

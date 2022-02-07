@@ -9,6 +9,7 @@ import ScreenContainer from '../screens/ScreenContainer';
 import COLORS from '../constants/colors';
 import * as FileSystem from 'expo-file-system';
 import { store } from '../constants/firebase';
+import { download } from '../constants/headless';
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
@@ -55,6 +56,7 @@ const ProfileScreen = ({ navigation }) => {
 		FileSystem.deleteAsync(FileSystem.cacheDirectory + 'test.mp4');
 		console.log('Storage cleared!');
 		ToastAndroid.show('Storage cleared!', ToastAndroid.SHORT);
+		download();
 	};
 	const SignOut = () =>
 		auth.signOut().then(() => {
@@ -62,6 +64,39 @@ const ProfileScreen = ({ navigation }) => {
 			setUserDetails(null);
 			setUser(null);
 		});
+
+	const addDoctor = () => {
+		store
+			// .collection('departments')
+			// .doc('General Surgery')
+			.collection('doctors')
+			.add({
+				Name: 'Jahar Majumdar',
+				Degree: 'MBBS',
+				Available: {
+					Wed: ['12:30', '12:45', '13:00', '13:15'],
+					Thu: ['14:30', '14:45', '15:00', '15:15', '15:30', '15:45', '16:00'],
+				},
+			});
+		console.log('Doctor Added');
+	};
+	const showDoctors = () => {
+		store
+			.collection('departments')
+			// .doc('General Surgery')
+			.get()
+			.then((res) => {
+				res.forEach((dept) => {
+					// console.log(dept.id);
+					let doc = dept.data();
+					doc.doctor.forEach((each) => {
+						each.get().then((val) => {
+							console.log(dept.id,val.data());
+						});
+					});
+				});
+			});
+	};
 	return (
 		<ScreenContainer>
 			<ScrollView style={styles.scroll}>
@@ -115,13 +150,36 @@ const ProfileScreen = ({ navigation }) => {
 							<ListItem.Title>Clear Storage</ListItem.Title>
 						</ListItem.Content>
 					</ListItem>
+					<ListItem bottomDivider onPress={addDoctor}>
+						<BaseIcon
+							containerStyle={{ backgroundColor: '#AA00AA' }}
+							icon={{
+								type: 'font-awesome-5',
+								name: 'plus',
+							}}
+						/>
+						<ListItem.Content>
+							<ListItem.Title>Add Doctor</ListItem.Title>
+						</ListItem.Content>
+					</ListItem>
+					<ListItem bottomDivider onPress={showDoctors}>
+						<BaseIcon
+							containerStyle={{ backgroundColor: '#AA00AA' }}
+							icon={{
+								type: 'font-awesome-5',
+								name: 'plus',
+							}}
+						/>
+						<ListItem.Content>
+							<ListItem.Title>Show Doctor</ListItem.Title>
+						</ListItem.Content>
+					</ListItem>
 					<ListItem
 						bottomDivider
 						onPress={() => {
 							console.log('Payments Pressed');
 							store
 								.collection('users')
-								.where('number', '==', '99')
 								.get()
 								.then((querySnapshot) => {
 									console.log('Total users: ', querySnapshot.size);
