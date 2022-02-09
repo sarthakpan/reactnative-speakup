@@ -54,7 +54,24 @@ const DashboardScreen = ({ navigation }) => {
 						// 	moment(new Date(data.aptTime)).add(15, 'minutes').format('h:mm:ss a')
 						// );
 					});
+					Object.keys(apt).forEach((key) => {
+						apt[key].sort(function (a, b) {
+							return (
+								new Date(
+									moment(key + ' ' + a.start, 'YYYY-MM-DD h:m:s A')
+										.utc()
+										.format('YYYY-MM-DDTHH:mm:ss.000') + 'Z'
+								) -
+								new Date(
+									moment(key + ' ' + b.start, 'YYYY-MM-DD h:m:s A')
+										.utc()
+										.format('YYYY-MM-DDTHH:mm:ss.000') + 'Z'
+								)
+							);
+						});
+					});
 					setItems(apt);
+					setDisplayItems(apt);
 					// console.log(apt);
 				});
 		}, [])
@@ -108,45 +125,43 @@ const DashboardScreen = ({ navigation }) => {
 
 	const loadItems = (day) => {
 		// setTimeout(() => {
+		// console.log(day, { timestamp: new Date().getTime() });
+		// console.log(displayItems);
+		let newItems = displayItems;
 		for (let i = 0; i < 90; i++) {
 			const time = day.timestamp + i * 24 * 60 * 60 * 1000;
 			const strTime = timeToString(time);
-			if (!items[strTime]) {
-				items[strTime] = [];
-				// const numItems = Math.floor(Math.random() * 3 + 1);
-				// for (let j = 0; j < numItems; j++) {
-				// 	items[strTime].push({
-				// 		name: "Item for " + strTime + " #" + j,
-				// 		// height: Math.max(
-				// 		// 	1,
-				// 		// 	Math.floor(Math.random() * 15)
-				// 		// ),
-				// 	});
+			if (!displayItems[strTime]) {
+				newItems[strTime] = [];
 			}
 		}
-		const newItems = {};
-		Object.keys(items).forEach((key) => {
-			items[key].sort(function (a, b) {
-				return (
-					new Date(
-						moment(key + ' ' + a.start, 'YYYY-MM-DD h:m:s A')
-							.utc()
-							.format('YYYY-MM-DDTHH:mm:ss.000') + 'Z'
-					) -
-					new Date(
-						moment(key + ' ' + b.start, 'YYYY-MM-DD h:m:s A')
-							.utc()
-							.format('YYYY-MM-DDTHH:mm:ss.000') + 'Z'
-					)
-				);
-			});
-			// console.log(items[key]);
-			newItems[key] = items[key];
-		});
-		setDisplayItems(newItems);
+
+		// Object.keys(displayItems).forEach((key) => {
+		// 	items[key].sort(function (a, b) {
+		// 		return (
+		// 			new Date(
+		// 				moment(key + ' ' + a.start, 'YYYY-MM-DD h:m:s A')
+		// 					.utc()
+		// 					.format('YYYY-MM-DDTHH:mm:ss.000') + 'Z'
+		// 			) -
+		// 			new Date(
+		// 				moment(key + ' ' + b.start, 'YYYY-MM-DD h:m:s A')
+		// 					.utc()
+		// 					.format('YYYY-MM-DDTHH:mm:ss.000') + 'Z'
+		// 			)
+		// 		);
+		// 	});
+		// 	// console.log(items[key]);
+		// newItems[key] = displayItems[key];
+		// });
+		setItems(newItems);
 		// console.log(newItems);
-		// }, 1);
+		// }, 100);
 	};
+	// useEffect(() => {
+	// 	loadItems({ timestamp: new Date(moment().format('YYYY-MM-DD')).getTime() });
+	// }, [displayItems]);
+
 	let markeditems = {};
 	const FollowUp = { key: 'General Surgery', color: 'red' };
 	const Accute = { key: 'Medicine', color: 'blue' };
@@ -191,27 +206,6 @@ const DashboardScreen = ({ navigation }) => {
 	// 	);
 	// };
 
-	// return (
-	// 	<View style={{ flex: 1 }}>
-	// 		<Agenda
-	// 			items={items}
-	// 			loadItemsForMonth={loadItems}
-	// 			selected={"2021-12-05"}
-	// 			renderItem={renderItem}
-	// 		/>
-	// 	</View>
-	// );
-	const [modalOpen, setModalOpen] = useState(false);
-
-	// console.log(appointments);
-	const addAppointment = (appointment) => {
-		appointment.id = Math.random().toString();
-		setAppointments((currentAppointments) => {
-			return [appointment, ...currentAppointments];
-		});
-		setModalOpen(false);
-	};
-
 	const renderItem = (item) => {
 		// console.log(item);
 		return (
@@ -231,13 +225,15 @@ const DashboardScreen = ({ navigation }) => {
 		<ScreenContainer>
 			<Agenda
 				items={displayItems}
+				// loadItemsForMonth={loadItems}
 				renderItem={renderItem}
 				selected={new Date().toLocaleString()}
-				// pastScrollRange={10}
-				futureScrollRange={10}
-				loadItemsForMonth={loadItems}
+				pastScrollRange={6}
+				futureScrollRange={2}
 				markingType={'multi-dot'}
 				markedDates={markeditems}
+				// onRefresh={loadItems}
+				// onDayChange={(day) => console.log(day.timestamp)}
 				// renderEmptyDate={() => {
 				// 	return (<View><Text>No appointments on this day</Text></View>);
 				// }}

@@ -7,14 +7,16 @@ import { Dimensions } from 'react-native';
 import { Icon } from 'react-native-elements';
 import ScreenContainer from '../screens/ScreenContainer';
 import COLORS from '../constants/colors';
+import ROUTES from '../constants/routes';
 import * as FileSystem from 'expo-file-system';
 import { store } from '../constants/firebase';
 import { download } from '../constants/headless';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
 const ProfileScreen = ({ navigation }) => {
-	const { user, userDetails, setUser, setUserDetails } = useContext(AuthContext);
+	const { user, userDetails, setUser, setUserDetails, setLoggedin } = useContext(AuthContext);
 
 	// console.log(userDetails);
 	// console.log(user.user.uid);
@@ -61,6 +63,11 @@ const ProfileScreen = ({ navigation }) => {
 	const SignOut = () =>
 		auth.signOut().then(() => {
 			console.log('User signed out!');
+
+			AsyncStorage.removeItem('userData');
+			AsyncStorage.removeItem('userDetails');
+
+			setLoggedin(false);
 			setUserDetails(null);
 			setUser(null);
 		});

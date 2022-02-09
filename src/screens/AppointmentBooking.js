@@ -263,12 +263,13 @@ const AppointmentBookingScreen = ({ navigation }) => {
 				</TouchableOpacity>
 				{show && (
 					<DateTimePicker
-						testID="dateTimePicker"
+						// testID="dateTimePicker"
 						value={date}
 						mode={'date'}
 						display="default"
 						minimumDate={new Date()}
 						onChange={(event, selectedDate) => {
+							console.log(selectedDate);
 							const currentDate = selectedDate || date;
 							setDate(currentDate);
 							showMode();
@@ -287,64 +288,64 @@ const AppointmentBookingScreen = ({ navigation }) => {
 				<TouchableOpacity
 					style={styles.button}
 					onPress={() => {
-						if (dept && docName && aptTimestamp) {
-							console.log(dept, docName, docId, aptTimestamp, user.user.uid);
-							const apt = store
-								.collection('appointments')
-								.add({
-									deptName: dept,
-									docName: docName,
-									docId: docId,
-									aptTime: aptTimestamp,
-									userId: user.user.uid,
-								})
-								.then((ref) => {
-									console.log('Appointment Id', ref.id);
-									store
-										.collection('users')
-										.doc(user.user.uid)
-										.update({
-											appointment: firebase.firestore.FieldValue.arrayUnion(
-												store.doc('appointments/' + ref.id)
-											),
-										});
-									store
-										.collection('users')
-										.doc(user.user.uid)
-										.get()
-										.then((res) => {
-											setUserDetails(res.data());
-											// console.log(userDetails);
-										});
+						// if (dept && docName && aptTimestamp) {
+						// 	console.log(dept, docName, docId, aptTimestamp, user.user.uid);
+						// 	const apt = store
+						// 		.collection('appointments')
+						// 		.add({
+						// 			deptName: dept,
+						// 			docName: docName,
+						// 			docId: docId,
+						// 			aptTime: aptTimestamp,
+						// 			userId: user.user.uid,
+						// 		})
+						// 		.then((ref) => {
+						// 			console.log('Appointment Id', ref.id);
+						// 			store
+						// 				.collection('users')
+						// 				.doc(user.user.uid)
+						// 				.update({
+						// 					appointment: firebase.firestore.FieldValue.arrayUnion(
+						// 						store.doc('appointments/' + ref.id)
+						// 					),
+						// 				});
+						// 			store
+						// 				.collection('users')
+						// 				.doc(user.user.uid)
+						// 				.get()
+						// 				.then((res) => {
+						// 					setUserDetails(res.data());
+						// 					// console.log(userDetails);
+						// 				});
 
-									navigation.navigate(ROUTES.Dashboard);
-								});
-						} else {
-							ToastAndroid.show('Invalid Entry', ToastAndroid.SHORT);
-						}
-						// var options = {
-						// 	// description: 'Credits towards consultation',
-						// 	// image: 'https://i.imgur.com/3g7nmJC.png',
-						// 	currency: 'INR',
-						// 	key: 'rzp_test_VqubA2GVIVqLjC', // Your api key
-						// 	amount: '1',
-						// 	name: 'foo',
-						// 	prefill: {
-						// 		email: 'void@razorpay.com',
-						// 		contact: '9191919191',
-						// 		name: 'Razorpay Software',
-						// 	},
-						// 	theme: { color: '#F37254' },
-						// };
-						// RazorpayCheckout.open(options)
-						// 	.then((data) => {
-						// 		// handle success
-						// 		alert(`Success: ${data.razorpay_payment_id}`);
-						// 	})
-						// 	.catch((error) => {
-						// 		// handle failure
-						// 		alert(`Error: ${error.code} | ${error.description}`);
-						// 	});
+						// 			navigation.navigate(ROUTES.Dashboard);
+						// 		});
+						// } else {
+						// 	ToastAndroid.show('Invalid Entry', ToastAndroid.SHORT);
+						// }
+						var options = {
+							// description: 'Credits towards consultation',
+							// image: 'https://i.imgur.com/3g7nmJC.png',
+							currency: 'INR',
+							key: 'rzp_test_nYF9iayMKqcyla', // Your api key
+							amount: '1',
+							name: 'foo',
+							prefill: {
+								email: 'void@razorpay.com',
+								contact: '9191919191',
+								name: 'Razorpay Software',
+							},
+							theme: { color: '#F37254' },
+						};
+						RazorpayCheckout.open(options)
+							.then((data) => {
+								// handle success
+								alert(`Success: ${data.razorpay_payment_id}`);
+							})
+							.catch((error) => {
+								// handle failure
+								alert(`Error: ${error.code} | ${error.description}`);
+							});
 					}}
 				>
 					<Text style={styles.buttonText}>Confirm Appointment</Text>

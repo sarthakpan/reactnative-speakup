@@ -29,11 +29,12 @@ const RootStackScreen = () => {
 	// 	// 	console.log('Download Failed', downloadedFile.status, fileUri);
 	// 	// }
 	// };
-	const { user, setLoggedin,loggedIn } = useContext(AuthContext);
+	const { user, userDetails, setLoggedin,loggedIn } = useContext(AuthContext);
 	
 	auth.onAuthStateChanged((usr) => {
-		// console.log(user);
-		if (usr && user!=null) {
+		// console.log("Details: ",usr==null);
+		// console.log("User: ",user==null);
+		if (userDetails && user != null) {
 			setLoggedin(true);
 		} else {
 			setLoggedin(false);

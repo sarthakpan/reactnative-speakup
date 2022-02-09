@@ -7,6 +7,7 @@ import OTPInputView from '@twotalltotems/react-native-otp-input';
 import { Dimensions } from 'react-native';
 import { AuthContext } from '../constants/context';
 import { auth, store, firebaseConfig } from '../constants/firebase';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FirebaseRecaptchaVerifierModal } from 'expo-firebase-recaptcha';
 
 const windowWidth = Dimensions.get('window').width;
@@ -18,7 +19,7 @@ const VerifyMobileNumber = ({ route }) => {
 	const [seconds, setSeconds] = useState('15');
 	const [isActive, setIsActive] = useState(true);
 	const [isDisabled, setIsDisabled] = useState(true);
-	const { setUser, confirm, user, setUserDetails, setConfirm } = useContext(AuthContext);
+	const { setUser, confirm, user, userDetails, setUserDetails, setConfirm } = useContext(AuthContext);
 	const recaptchaVerifier = useRef(null);
 
 	function reset() {
@@ -44,6 +45,15 @@ const VerifyMobileNumber = ({ route }) => {
 		return () => clearInterval(interval);
 	}, [isActive, seconds]);
 
+	// useEffect(() => {
+	// 	if (userDetails != null) {
+	// 		console.log('Set UserDetails: ', userDetails == null);
+	// 		// console.log('User: ', user != null);
+	// 		console.log(JSON.stringify(userDetails));
+	// 		AsyncStorage.setItem('userDetails', JSON.stringify(userDetails));
+	// 	}
+	// }, [userDetails]);
+
 	const resendOTP = () => {
 		// console.log('Resend OTP');
 		auth.signInWithPhoneNumber(route.params.Number, recaptchaVerifier.current).then((confirmResult) => {
@@ -63,6 +73,7 @@ const VerifyMobileNumber = ({ route }) => {
 			.confirm(code)
 			.then((user) => {
 				setUser(user);
+				AsyncStorage.setItem('userData', JSON.stringify(user));
 				store
 					.collection('users')
 					.doc(user.user.uid)
@@ -85,6 +96,7 @@ const VerifyMobileNumber = ({ route }) => {
 							// 	.catch((err) => {
 							// 		console.log('error\n' + err);
 							// 	});
+							AsyncStorage.setItem('userDetails', JSON.stringify(res.data()));
 							setUserDetails(res.data());
 							// console.log('User Already Exists');
 						} else {
@@ -98,6 +110,15 @@ const VerifyMobileNumber = ({ route }) => {
 									gender: route.params.Gender == 1 ? 'Male' : 'Female',
 									phno: route.params.Phno,
 								});
+							AsyncStorage.setItem(
+								'userDetails',
+								JSON.stringify({
+									name: route.params.Name,
+									age: route.params.Age,
+									gender: route.params.Gender == 1 ? 'Male' : 'Female',
+									phno: route.params.Phno,
+								})
+							);
 							setUserDetails({
 								name: route.params.Name,
 								age: route.params.Age,
@@ -106,6 +127,14 @@ const VerifyMobileNumber = ({ route }) => {
 							});
 							// console.log('New User Added');
 						}
+						// setTimeout(() => {
+						// 	if (userDetails != null) {
+						// 	console.log('Set UserDetails: ', userDetails == null);
+						// 	// console.log('User: ', user != null);
+						// 	console.log(JSON.stringify(userDetails));
+						// 	AsyncStorage.setItem('userDetails', JSON.stringify(userDetails));
+						// }
+						// }, 1000);
 					})
 					.catch((error) => {
 						console.log(error);
