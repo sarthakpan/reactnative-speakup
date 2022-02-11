@@ -46,7 +46,7 @@ const RegisterScreen = ({ navigation }) => {
 						Name: name,
 						Age: age,
 						Gender: gender,
-						Phno: countrycode + number,
+						Phone: countrycode + number,
 					});
 				})
 				.catch((error) => {
@@ -66,7 +66,7 @@ const RegisterScreen = ({ navigation }) => {
 		<ScreenContainer>
 			<KeyboardAvoidingView behavior="padding">
 				<View style={styles.containerTop}>
-					<Image style={styles.Image} source={require('../../assets/ic_handshake.png')} />
+					<Image style={styles.Image} source={require('../../assets/icon.png')} />
 					<Text style={styles.text}>Register </Text>
 					<TextInput style={styles.input} onChangeText={onChangeName} value={name} placeholder="Name" />
 					<TextInput

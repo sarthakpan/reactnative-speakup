@@ -14,4 +14,5 @@ export default ROUTES = {
   Profile: "profile",
   EditProfile: "profile_edit",
   Booking: "booking",
+  Payment: "payment",
 }

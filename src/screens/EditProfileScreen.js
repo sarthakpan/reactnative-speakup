@@ -22,7 +22,6 @@ import { store } from '../constants/firebase';
 import ScreenContainer from './ScreenContainer';
 import { AuthContext } from '../constants/context';
 import { Dimensions } from 'react-native';
-import ModalDropdown from 'react-native-modal-dropdown';
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
@@ -32,7 +31,7 @@ const EditProfileScreen = ({ navigation }) => {
 	const [name, onChangeName] = useState(userDetails.name);
 	const [age, onChangeAge] = useState(userDetails.age);
 	const [gender, onChangeGender] = useState(userDetails.gender);
-	const [number, onChangeNumber] = useState(userDetails.phno);
+	const [number, onChangeNumber] = useState(userDetails.phone);
 	const [email, onChangeEmail] = useState(userDetails.email);
 	const [pincode, onChangePinCode] = useState(userDetails.pincode);
 	const [state, onChangeState] = useState(userDetails.state);
@@ -50,7 +49,7 @@ const EditProfileScreen = ({ navigation }) => {
 			name: name,
 			age: age,
 			gender: gender,
-			phno: number,
+			phone: number,
 			email: email,
 			pincode: pincode,
 			state: state,

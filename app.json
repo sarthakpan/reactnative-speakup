@@ -6,9 +6,9 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "splash": {
-      "image": "./assets/splash.png",
+      "image": "./assets/icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#01B06B"
     },
     "updates": {
       "fallbackToCacheTimeout": 0
@@ -20,14 +20,15 @@
       "supportsTablet": true
     },
     "android": {
-		"package": "com.demo.speakup",
-		"adaptiveIcon": {
-			"foregroundImage": "./assets/adaptive-icon.png",
-			"backgroundColor": "#FFFFFF"
-		}
-	},
+      "googleServicesFile": "./google-services.json",
+      "package": "com.speakup",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#01B06B"
+      }
+    },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/icon.png"
     },
     "androidNavigationBar": {
       "visible": "immersive"

@@ -56,7 +56,7 @@ const VerifyMobileNumber = ({ route }) => {
 
 	const resendOTP = () => {
 		// console.log('Resend OTP');
-		auth.signInWithPhoneNumber(route.params.Number, recaptchaVerifier.current).then((confirmResult) => {
+		auth.signInWithPhoneNumber(route.params.Phone, recaptchaVerifier.current).then((confirmResult) => {
 			setConfirm(confirmResult);
 		});
 		// console.log(confirm);
@@ -108,7 +108,7 @@ const VerifyMobileNumber = ({ route }) => {
 									name: route.params.Name,
 									age: route.params.Age,
 									gender: route.params.Gender == 1 ? 'Male' : 'Female',
-									phno: route.params.Phno,
+									phone: route.params.Phone,
 								});
 							AsyncStorage.setItem(
 								'userDetails',
@@ -116,14 +116,14 @@ const VerifyMobileNumber = ({ route }) => {
 									name: route.params.Name,
 									age: route.params.Age,
 									gender: route.params.Gender == 1 ? 'Male' : 'Female',
-									phno: route.params.Phno,
+									phone: route.params.Phone,
 								})
 							);
 							setUserDetails({
 								name: route.params.Name,
 								age: route.params.Age,
 								gender: route.params.Gender == 1 ? 'Male' : 'Female',
-								phno: route.params.Phno,
+								phone: route.params.Phone,
 							});
 							// console.log('New User Added');
 						}
@@ -154,7 +154,7 @@ const VerifyMobileNumber = ({ route }) => {
 			<KeyboardAvoidingView behavior="padding">
 				<View style={styles.containerTop}>
 					<FirebaseRecaptchaVerifierModal ref={recaptchaVerifier} firebaseConfig={firebaseConfig} />
-					<Image source={require('../../assets/ic_handshake.png')} style={styles.Image} />
+					<Image source={require('../../assets/icon.png')} style={styles.Image} />
 					<Text style={styles.textHead}>VERIFY MOBILE NUMBER</Text>
 					<Text style={styles.textInfo}>
 						OTP has been sent to you on your mobile number. Please enter it below.

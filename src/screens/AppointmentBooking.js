@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useMemo, WebView } from 'react';
 import { TouchableOpacity } from 'react-native';
 import { StyleSheet, Text, View, ScrollView, ToastAndroid } from 'react-native';
+import { Avatar } from 'react-native-elements';
 import ROUTES from '../constants/routes';
 import ScreenContainer from '../screens/ScreenContainer';
 import { Dropdown } from 'react-native-element-dropdown';
@@ -9,22 +10,24 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import COLORS from '../constants/colors';
 import { AuthContext } from '../constants/context';
 import moment from 'moment';
-import firebase from 'firebase/compat/app';
-
-import RazorpayCheckout from 'react-native-razorpay';
+import { LinearGradient } from 'expo-linear-gradient';
+// import { Rating } from 'react-native-elements';
+// import { Rating } from 'react-native-ratings';
+import StarRating from 'react-native-star-rating';
 
 const AppointmentBookingScreen = ({ navigation }) => {
 	const [doctors, setDoctors] = useState([]);
 	const [dept, setDept] = useState(null);
 	const [docName, setDocName] = useState(null);
 	const [docId, setDocId] = useState(null);
-	const [userId, setUserId] = useState(null);
+	const [docInfo, setDocInfo] = useState(null);
 	const [date, setDate] = useState(new Date());
 	const [dateofapt, setDateOfApt] = useState();
 	const [timeofapt, setTimeOfApt] = useState();
 	const [aptTimestamp, setAptTimestamp] = useState();
 	const [show, setShow] = useState(false);
 	const [bookedSlots, setBookedSlots] = useState();
+	const [docfee, setDocFee] = useState();
 	const { user, userDetails, setUserDetails } = useContext(AuthContext);
 
 	const getBookedSlots = () => {
@@ -63,7 +66,6 @@ const AppointmentBookingScreen = ({ navigation }) => {
 					doc.doctor.forEach((each) => {
 						each.get().then((val) => {
 							// setDoctors([...doctors, { dept: dept.id, doctors: val.data() }]);
-							// console.log(val.id);
 							const temp = val.data();
 							temp['id'] = val.id;
 							doctorList.push(temp);
@@ -96,9 +98,9 @@ const AppointmentBookingScreen = ({ navigation }) => {
 		// 	)?.Available)
 		// 	);
 		// setTimeout(() => {
-			useEffect(() => {
+		useEffect(() => {
 			getBookedSlots();
-			}, [bookedSlots]);
+		}, [bookedSlots]);
 		// }, 1000);
 		if (docName != null && dept != null) {
 			try {
@@ -168,11 +170,6 @@ const AppointmentBookingScreen = ({ navigation }) => {
 					// 	formatDate(newDate),
 					// );
 					return (
-						// <TouchableWithoutFeedback
-						// 	key={index}
-						// 	value={formatDate(newDate)}
-						// 	// onPress={this.onChangeTabs.bind(this, item.value)}
-						// >
 						<View style={styles.wrap}>
 							<View style={styles.period}>
 								<Text style={styles.periodTextBold}>{dow}</Text>
@@ -180,16 +177,6 @@ const AppointmentBookingScreen = ({ navigation }) => {
 							</View>
 							<View style={styles.time}>{time}</View>
 						</View>
-						// {/* </TouchableWithoutFeedback> */}
-						// <TouchableWithoutFeedback
-						// 	key={index}
-						// 	value={time}
-						// 	// onPress={this.onChangeTabs.bind(this, item.value)}
-						// >
-						// 	<View style={styles.period}>
-						// 		<Text style={styles.periodText}>{time}</Text>
-						// 	</View>
-						// </TouchableWithoutFeedback>
 					);
 				});
 			} catch (error) {
@@ -211,6 +198,37 @@ const AppointmentBookingScreen = ({ navigation }) => {
 
 		const dateString = `${day}-${month}-${year}`;
 		return dateString;
+	};
+
+	// const changeSelectedDate = (event, selectedDate) => {
+	// 	const currentDate = selectedDate || date;
+
+	// 	showMode();
+	// 	setDate(currentDate);
+	// };
+	const getOrderID = () => {
+		var url = 'https://api.razorpay.com/v1/orders';
+
+		var xhr = new XMLHttpRequest();
+		xhr.open('POST', url);
+
+		xhr.setRequestHeader('content-type', 'application/json');
+		xhr.setRequestHeader('Authorization', 'Basic cnpwX3Rlc3RfbllGOWlheU1LcWN5bGE6OFZPMmtETDRueEplSVd2RzFKdDhGM0pZ');
+
+		xhr.onreadystatechange = function () {
+			if (xhr.readyState === 4) {
+				// console.log(xhr.status);
+				// console.log(JSON.parse(xhr.responseText));
+				console.log(JSON.parse(xhr.responseText)['id']);
+				navigation.navigate(ROUTES.Payment, { orderId: JSON.parse(xhr.responseText)['id'] });
+				// setOrderID(JSON.parse(xhr.responseText)['id']);
+			}
+		};
+
+		var data =
+			'{  "amount": 50000,  "currency": "INR",  "receipt": "receipt#1",  "notes": {    "key1": "value3",    "key2": "value2"  }}';
+
+		xhr.send(data);
 	};
 
 	return (
@@ -251,8 +269,11 @@ const AppointmentBookingScreen = ({ navigation }) => {
 					searchPlaceholder="Search..."
 					value={docName}
 					onChange={(item) => {
+						// console.log(item.Fee);
 						setDocName(item.Name);
 						setDocId(item.id);
+						setDocFee(item.Fee);
+						setDocInfo(item);
 						setDateOfApt(null);
 						setTimeOfApt(null);
 					}}
@@ -261,91 +282,136 @@ const AppointmentBookingScreen = ({ navigation }) => {
 					<Text>Choose Appointment Date</Text>
 					<Text>{formatDate(date)}</Text>
 				</TouchableOpacity>
-				{show && (
-					<DateTimePicker
-						// testID="dateTimePicker"
-						value={date}
-						mode={'date'}
-						display="default"
-						minimumDate={new Date()}
-						onChange={(event, selectedDate) => {
-							console.log(selectedDate);
-							const currentDate = selectedDate || date;
-							setDate(currentDate);
-							showMode();
-							setDateOfApt(null);
-							setTimeOfApt(null);
-						}}
-					/>
-				)}
+				{React.useMemo(() => {
+					return (
+						show && (
+							<DateTimePicker
+								value={new Date()}
+								mode={'date'}
+								display="default"
+								minimumDate={new Date()}
+								onChange={(event, selectedDate) => {
+									console.log(selectedDate);
+									const currentDate = selectedDate || date;
+									setDate(currentDate);
+									showMode();
+									setDateOfApt(null);
+									setTimeOfApt(null);
+								}}
+							/>
+						)
+					);
+				}, [show])}
 
 				{docName && (
-					<View>
-						<Text>{docName}</Text>
+					<View style={[styles.docInfoCard, styles.elevation]}>
+						<LinearGradient
+							colors={['#1ee697', '#6bd1a9', '#00c778']}
+							start={{ x: 0, y: 1 }}
+							end={{ x: 1, y: 0 }}
+							style={styles.background}
+						/>
+						<View style={{ flex: 1, flexDirection: 'row' }}>
+							<Avatar
+								rounded
+								size={100}
+								source={user.user.photoURL ? user.user.photoURL : require('../../assets/user.png')}
+								avatarStyle={{
+									borderWidth: 3,
+									borderColor: 'white',
+									borderRadius: 100,
+								}}
+								containerStyle={{
+									justifyContent: 'center', //Centered horizontally
+								}}
+							/>
+							<View style={{ marginLeft: 25 }}>
+								<Text style={{ fontWeight: 'bold' }}>Dr. {docInfo.Name}</Text>
+								<Text>{docInfo.Degree}</Text>
+								<StarRating
+									disabled={true}
+									maxStars={5}
+									rating={2.5}
+									halfStarEnabled={true}
+									starSize={20}
+									emptyStar={'heart-outline'}
+									fullStar={'heart'}
+									halfStar={'heart-half'}
+									fullStarColor={COLORS.RED}
+									emptyStarColor={COLORS.RED}
+									halfStarColor={COLORS.RED}
+									iconSet={'Ionicons'}
+								/>
+								<Text>Experience: 10 yrs</Text>
+								<View style={{}}>
+									<Text>Fees: ₹{docInfo.Fee / 100}</Text>
+								</View>
+							</View>
+						</View>
 					</View>
 				)}
 				<ScrollView style={styles.scrollView}>{getSlots()}</ScrollView>
 				<TouchableOpacity
 					style={styles.button}
 					onPress={() => {
-						// if (dept && docName && aptTimestamp) {
-						// 	console.log(dept, docName, docId, aptTimestamp, user.user.uid);
-						// 	const apt = store
-						// 		.collection('appointments')
-						// 		.add({
-						// 			deptName: dept,
-						// 			docName: docName,
-						// 			docId: docId,
-						// 			aptTime: aptTimestamp,
-						// 			userId: user.user.uid,
-						// 		})
-						// 		.then((ref) => {
-						// 			console.log('Appointment Id', ref.id);
-						// 			store
-						// 				.collection('users')
-						// 				.doc(user.user.uid)
-						// 				.update({
-						// 					appointment: firebase.firestore.FieldValue.arrayUnion(
-						// 						store.doc('appointments/' + ref.id)
-						// 					),
-						// 				});
-						// 			store
-						// 				.collection('users')
-						// 				.doc(user.user.uid)
-						// 				.get()
-						// 				.then((res) => {
-						// 					setUserDetails(res.data());
-						// 					// console.log(userDetails);
-						// 				});
-
-						// 			navigation.navigate(ROUTES.Dashboard);
-						// 		});
-						// } else {
-						// 	ToastAndroid.show('Invalid Entry', ToastAndroid.SHORT);
-						// }
-						var options = {
-							// description: 'Credits towards consultation',
-							// image: 'https://i.imgur.com/3g7nmJC.png',
-							currency: 'INR',
-							key: 'rzp_test_nYF9iayMKqcyla', // Your api key
-							amount: '1',
-							name: 'foo',
-							prefill: {
-								email: 'void@razorpay.com',
-								contact: '9191919191',
-								name: 'Razorpay Software',
-							},
-							theme: { color: '#F37254' },
-						};
-						RazorpayCheckout.open(options)
-							.then((data) => {
-								// handle success
-								alert(`Success: ${data.razorpay_payment_id}`);
-							})
-							.catch((error) => {
-								// handle failure
-								alert(`Error: ${error.code} | ${error.description}`);
+						console.log(
+							dept,
+							docInfo.Name,
+							docInfo.id,
+							docInfo.Fee,
+							aptTimestamp,
+							user.user.uid,
+							userDetails.name,
+							userDetails.phone,
+							userDetails.email
+						);
+						if (dept && docName && aptTimestamp) {
+							navigation.navigate(ROUTES.Payment, {
+								bookingDetails: {
+									deptName: dept,
+									docName: docInfo.Name,
+									docId: docInfo.id,
+									docFee: docInfo.Fee,
+									aptTime: aptTimestamp,
+									userId: user.user.uid,
+									userName: userDetails.name,
+									userPhone: userDetails.phone,
+									userEmail: userDetails.email,
+								},
 							});
+							// 	const apt = store
+							// 		.collection('appointments')
+							// 		.add({
+							// 			deptName: dept,
+							// 			docName: docName,
+							// 			docId: docId,
+							// 			aptTime: aptTimestamp,
+							// 			userId: user.user.uid,
+							// 		})
+							// 		.then((ref) => {
+							// 			console.log('Appointment Id', ref.id);
+							// 			store
+							// 				.collection('users')
+							// 				.doc(user.user.uid)
+							// 				.update({
+							// 					appointment: firebase.firestore.FieldValue.arrayUnion(
+							// 						store.doc('appointments/' + ref.id)
+							// 					),
+							// 				});
+							// 			store
+							// 				.collection('users')
+							// 				.doc(user.user.uid)
+							// 				.get()
+							// 				.then((res) => {
+							// 					setUserDetails(res.data());
+							// 					// console.log(userDetails);
+							// 				});
+
+							// 			navigation.navigate(ROUTES.Dashboard);
+							// 		});
+						} else {
+							ToastAndroid.show('Invalid Entry', ToastAndroid.SHORT);
+						}
 					}}
 				>
 					<Text style={styles.buttonText}>Confirm Appointment</Text>
@@ -440,6 +506,7 @@ const styles = StyleSheet.create({
 	},
 	scrollView: {
 		flexGrow: 0,
+		height: 240,
 	},
 	button: {
 		position: 'absolute',
@@ -459,5 +526,35 @@ const styles = StyleSheet.create({
 	buttonText: {
 		color: COLORS.WHITE,
 		fontSize: 18,
+	},
+	heading: {
+		fontSize: 18,
+		fontWeight: '600',
+		marginBottom: 13,
+	},
+	docInfoCard: {
+		// backgroundColor: COLORS.GREEN,
+		borderRadius: 8,
+		padding: '5%',
+		width: '100%',
+		height: 140,
+		marginVertical: 10,
+		paddingHorizontal: 50,
+		// alignItems:'center',
+	},
+	elevation: {
+		elevation: 10,
+		shadowColor: COLORS.GREEN,
+	},
+	rating: {
+		width: '30%',
+	},
+	background: {
+		position: 'absolute',
+		left: 0,
+		right: 0,
+		top: 0,
+		height: 140,
+		borderRadius: 12,
 	},
 });

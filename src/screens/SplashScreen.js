@@ -6,7 +6,7 @@ const SplashScreen = () => {
 		<View style={styles.container}>
 			<Image
 				style={styles.Thumbnail}
-				source={require("../../assets/ic_handshake.png")}
+				source={require("../../assets/icon.png")}
 			/>
 			<Text style={styles.Text}>Speak Up </Text>
 			<Text style={styles.TextBottom}>Initiated by BRG</Text>

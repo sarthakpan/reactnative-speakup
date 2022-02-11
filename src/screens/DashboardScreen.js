@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect, useCallback } from 'react';
+import React, { useState, useContext, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { Text, View, TouchableOpacity, Alert, StyleSheet } from 'react-native';
 import ScreenContainer from '../screens/ScreenContainer';
@@ -6,6 +6,7 @@ import { AuthContext } from '../constants/context';
 import { Agenda } from 'react-native-calendars';
 import { Icon } from 'react-native-elements';
 import COLORS from '../constants/colors';
+import ROUTES from '../constants/routes';
 import { store } from '../constants/firebase';
 import moment from 'moment';
 

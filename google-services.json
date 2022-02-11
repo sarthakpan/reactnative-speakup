@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "204489533421",
+    "project_id": "speakup-3e376",
+    "storage_bucket": "speakup-3e376.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:204489533421:android:03f5e9ba853908fb0ea9e4",
+        "android_client_info": {
+          "package_name": "com.speakup"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "204489533421-4gsuhbg87sr98hm53qh40golosaar6th.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.speakup",
+            "certificate_hash": "d0a4dbc9f5824a26d1e2261a3c0cdcad91916e53"
+          }
+        },
+        {
+          "client_id": "204489533421-cu1ldil7e8qpgic00tqmpoloh38l12d7.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBOltZT1V-R6F8jo8hGmVf78ShKViWZTaI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "204489533421-cu1ldil7e8qpgic00tqmpoloh38l12d7.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

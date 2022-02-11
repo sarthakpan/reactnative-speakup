@@ -157,7 +157,7 @@ const ProfileScreen = ({ navigation }) => {
 							<ListItem.Title>Clear Storage</ListItem.Title>
 						</ListItem.Content>
 					</ListItem>
-					<ListItem bottomDivider onPress={addDoctor}>
+					{/* <ListItem bottomDivider onPress={addDoctor}>
 						<BaseIcon
 							containerStyle={{ backgroundColor: '#AA00AA' }}
 							icon={{
@@ -180,7 +180,7 @@ const ProfileScreen = ({ navigation }) => {
 						<ListItem.Content>
 							<ListItem.Title>Show Doctor</ListItem.Title>
 						</ListItem.Content>
-					</ListItem>
+					</ListItem> */}
 					<ListItem
 						bottomDivider
 						onPress={() => {

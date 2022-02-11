@@ -14,6 +14,7 @@ import ROUTES_TITLE from '../constants/routes_title';
 import COLORS from '../constants/colors';
 import EditProfileScreen from '../screens/EditProfileScreen';
 import AppointmentBookingScreen from '../screens/AppointmentBooking';
+import PaymentScreen from '../screens/Payment';
 
 const Tabs = createBottomTabNavigator();
 const HomeStack = createStackNavigator();
@@ -29,6 +30,11 @@ const DashboardStackScreen = () => (
 			name={ROUTES.Booking}
 			component={AppointmentBookingScreen}
 			options={{ title: 'Appointment Booking' }}
+		/>
+		<HomeStack.Screen
+			name={ROUTES.Payment}
+			component={PaymentScreen}
+			options={{ title: ROUTES_TITLE.Payment }}
 		/>
 	</HomeStack.Navigator>
 );

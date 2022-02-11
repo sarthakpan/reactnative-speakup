@@ -25,26 +25,26 @@ const LoginScreen = ({ navigation }) => {
 	const { setConfirm } = useContext(AuthContext);
 	const recaptchaVerifier = useRef(null);
 
-	const validatePhoneNumber = (phno) => {
+	const validatePhoneNumber = (phone) => {
 		var regexp = /^\+[0-9]?()[0-9](\s|\S)(\d[0-9]{8,16})$/;
-		return regexp.test(phno);
+		return regexp.test(phone);
 	};
-	const login = (phno) => {
-		console.log('Loggin Triggered ' + String(phno));
-		if (validatePhoneNumber(phno)) {
+	const login = (phone) => {
+		console.log('Loggin Triggered ' + String(phone));
+		if (validatePhoneNumber(phone)) {
 			store
 				.collection('users')
-				.where('phno', '==', phno)
+				.where('phone', '==', phone)
 				.get()
 				.then((res) => {
 					if (res.empty) {
 						ToastAndroid.show('User Not Registered', ToastAndroid.SHORT);
 					} else {
-						auth.signInWithPhoneNumber(phno, recaptchaVerifier.current)
+						auth.signInWithPhoneNumber(phone, recaptchaVerifier.current)
 							.then((confirmResult) => {
 								// console.log(confirmResult);
 								setConfirm(confirmResult);
-								navigation.navigate(ROUTES.Verify, { Phno: phno });
+								navigation.navigate(ROUTES.Verify, { Phone: phone });
 							})
 							.catch((error) => {
 								alert(error.message);
@@ -65,7 +65,7 @@ const LoginScreen = ({ navigation }) => {
 		<ScreenContainer>
 			<KeyboardAvoidingView behavior="padding">
 				<View style={styles.containerTop}>
-					<Image style={styles.Image} source={require('../../assets/ic_handshake.png')} />
+					<Image style={styles.Image} source={require('../../assets/icon.png')} />
 					<Text style={styles.text}>Speak Up </Text>
 					<View style={styles.inputview}>
 						<TextInput
