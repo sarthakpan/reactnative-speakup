@@ -1,4 +1,4 @@
-import React, { useState, useContext, useCallback } from 'react';
+import React, { useState, useContext, useCallback, useEffect } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { Text, View, TouchableOpacity, Alert, StyleSheet } from 'react-native';
 import ScreenContainer from '../screens/ScreenContainer';
@@ -14,6 +14,11 @@ const DashboardScreen = ({ navigation }) => {
 	const { user } = useContext(AuthContext);
 	const [items, setItems] = useState({});
 	const [displayItems, setDisplayItems] = useState({});
+	const [markeditems, setMarkeditems] = useState({});
+	// let markeditems = {};
+	const FollowUp = { key: 'General Surgery', color: 'red' };
+	const Accute = { key: 'Medicine', color: 'blue' };
+	const NewConsult = { key: 'New Consult', color: 'green' };
 	const timeToString = (time) => {
 		const date = new Date(time);
 		return date.toISOString().split('T')[0];
@@ -71,58 +76,57 @@ const DashboardScreen = ({ navigation }) => {
 							);
 						});
 					});
+					if (!(moment(new Date()).format('YYYY-MM-DD') in apt))
+						apt[moment(new Date()).format('YYYY-MM-DD')] = [];
+					// moment(new Date(each.data().aptTime)).format('YYYY-MM-DD');
 					setItems(apt);
 					setDisplayItems(apt);
-					// console.log(apt);
+					let temp = {};
+					Object.keys(apt).forEach((date) => {
+						let dots = [];
+						let markedData = {};
+						apt[date].forEach((value) => {
+							if (value.dept == 'General Surgery') {
+								dots.push(FollowUp);
+							}
+							if (value.dept == 'Medicine') {
+								dots.push(Accute);
+							}
+							if (value.dept == 'New Consult') {
+								dots.push(NewConsult);
+							}
+						});
+						markedData['dots'] = dots;
+						temp[date] = markedData;
+					});
+					setMarkeditems(temp);
+					// console.log(markeditems);
 				});
+			// .then(() => {
+			// 	let temp={}
+			// 	Object.keys(items).forEach((date) => {
+			// 		let dots = [];
+			// 		let markedData = {};
+			// 		items[date].forEach((value) => {
+			// 			if (value.dept == 'General Surgery') {
+			// 				dots.push(FollowUp);
+			// 			}
+			// 			if (value.dept == 'Medicine') {
+			// 				dots.push(Accute);
+			// 			}
+			// 			if (value.dept == 'New Consult') {
+			// 				dots.push(NewConsult);
+			// 			}
+			// 		});
+			// 		markedData['dots'] = dots;
+			// 		temp[date] = markedData;
+			// 		console.log("Inside Object loop",markedData);
+			// 	});
+			// 	setMarkeditems(temp);
+			// 	console.log("Inside 2nd then",temp);
+			// });
 		}, [])
 	);
-
-	// const [items, setItems] = useState({
-	// 	'2021-12-06': [
-	// 		{
-	// 			name: 'Jeevan More',
-	// 			start: '10:00 AM',
-	// 			end: '10:30 AM',
-	// 			type: 'Follow Up',
-	// 		},
-	// 		{
-	// 			name: 'Seema More',
-	// 			start: '10:30 AM',
-	// 			end: '11:30 AM',
-	// 			type: 'New Consult',
-	// 		},
-	// 	],
-	// 	'2021-12-13': [
-	// 		{
-	// 			name: 'Pyush More',
-	// 			start: '10:00 AM',
-	// 			end: '10:30 AM',
-	// 			type: 'Follow Up',
-	// 		},
-	// 		{
-	// 			name: 'Hitesh Dubey',
-	// 			start: '10:30 AM',
-	// 			end: '11:30 AM',
-	// 			type: 'New Consult',
-	// 		},
-	// 	],
-	// 	'2022-02-02': [
-	// 		{
-	// 			name: 'Madhura Utekar',
-	// 			start: '10:00 AM',
-	// 			end: '11:00 AM',
-	// 			type: 'Accute',
-	// 		},
-	// 		{
-	// 			name: 'Aditya Utekar',
-	// 			start: '12:00 PM',
-	// 			end: '12:30 PM',
-	// 			type: 'Follow Up',
-	// 		},
-	// 	],
-	// });
-	// console.log(items);
 
 	const loadItems = (day) => {
 		// setTimeout(() => {
@@ -163,29 +167,32 @@ const DashboardScreen = ({ navigation }) => {
 	// 	loadItems({ timestamp: new Date(moment().format('YYYY-MM-DD')).getTime() });
 	// }, [displayItems]);
 
-	let markeditems = {};
-	const FollowUp = { key: 'General Surgery', color: 'red' };
-	const Accute = { key: 'Medicine', color: 'blue' };
-	const NewConsult = { key: 'New Consult', color: 'green' };
+	// let markeditems = {};
+	// const FollowUp = { key: 'General Surgery', color: 'red' };
+	// const Accute = { key: 'Medicine', color: 'blue' };
+	// const NewConsult = { key: 'New Consult', color: 'green' };
 
-	Object.keys(items).forEach((date) => {
-		let dots = [];
-		let markedData = {};
-		items[date].forEach((value) => {
-			if (value.dept == 'General Surgery') {
-				dots.push(FollowUp);
-			}
-			if (value.dept == 'Medicine') {
-				dots.push(Accute);
-			}
-			if (value.dept == 'New Consult') {
-				dots.push(NewConsult);
-			}
-		});
-		markedData['dots'] = dots;
-		markeditems[date] = markedData;
-	});
-	// console.log(markeditems);
+	// useEffect(() => {
+	// 	Object.keys(items).forEach((date) => {
+	// 		let dots = [];
+	// 		let markedData = {};
+	// 		items[date].forEach((value) => {
+	// 			if (value.dept == 'General Surgery') {
+	// 				dots.push(FollowUp);
+	// 			}
+	// 			if (value.dept == 'Medicine') {
+	// 				dots.push(Accute);
+	// 			}
+	// 			if (value.dept == 'New Consult') {
+	// 				dots.push(NewConsult);
+	// 			}
+	// 		});
+	// 		markedData['dots'] = dots;
+	// 		markeditems[date] = markedData;
+	// 	});
+	// 	// console.log(markeditems);
+	// }, [items]);
+
 	// const renderItem = (item) => {
 	// 	return (
 	// 		<TouchableOpacity style={{ marginRight: 10, marginTop: 17 }}>
@@ -221,7 +228,7 @@ const DashboardScreen = ({ navigation }) => {
 			</TouchableOpacity>
 		);
 	};
-
+	// console.log(markeditems);
 	return (
 		<ScreenContainer>
 			<Agenda
@@ -235,9 +242,13 @@ const DashboardScreen = ({ navigation }) => {
 				markedDates={markeditems}
 				// onRefresh={loadItems}
 				// onDayChange={(day) => console.log(day.timestamp)}
-				// renderEmptyDate={() => {
-				// 	return (<View><Text>No appointments on this day</Text></View>);
-				// }}
+				renderEmptyDate={() => {
+					return (
+						<View style={styles.item}>
+							<Text style={styles.name}>No appointments for today</Text>
+						</View>
+					);
+				}}
 				theme={{
 					'stylesheet.calendar.header': {
 						dayTextAtIndex0: {

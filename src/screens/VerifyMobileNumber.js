@@ -8,6 +8,7 @@ import { Dimensions } from 'react-native';
 import { AuthContext } from '../constants/context';
 import { auth, store, firebaseConfig } from '../constants/firebase';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store';
 import { FirebaseRecaptchaVerifierModal } from 'expo-firebase-recaptcha';
 
 const windowWidth = Dimensions.get('window').width;
@@ -73,7 +74,8 @@ const VerifyMobileNumber = ({ route }) => {
 			.confirm(code)
 			.then((user) => {
 				setUser(user);
-				AsyncStorage.setItem('userData', JSON.stringify(user));
+				// AsyncStorage.setItem('userData', JSON.stringify(user));
+				SecureStore.setItemAsync('userData', JSON.stringify(user));
 				store
 					.collection('users')
 					.doc(user.user.uid)
@@ -96,8 +98,11 @@ const VerifyMobileNumber = ({ route }) => {
 							// 	.catch((err) => {
 							// 		console.log('error\n' + err);
 							// 	});
-							AsyncStorage.setItem('userDetails', JSON.stringify(res.data()));
-							setUserDetails(res.data());
+							// AsyncStorage.setItem('userDetails', JSON.stringify(res.data()));
+							const temp = res.data();
+							delete temp.appointment;
+							SecureStore.setItemAsync('userDetails', JSON.stringify(temp));
+							setUserDetails(temp);
 							// console.log('User Already Exists');
 						} else {
 							// console.log(route.params);
@@ -110,7 +115,16 @@ const VerifyMobileNumber = ({ route }) => {
 									gender: route.params.Gender == 1 ? 'Male' : 'Female',
 									phone: route.params.Phone,
 								});
-							AsyncStorage.setItem(
+							// AsyncStorage.setItem(
+							// 	'userDetails',
+							// 	JSON.stringify({
+							// 		name: route.params.Name,
+							// 		age: route.params.Age,
+							// 		gender: route.params.Gender == 1 ? 'Male' : 'Female',
+							// 		phone: route.params.Phone,
+							// 	})
+							// );
+							SecureStore.setItemAsync(
 								'userDetails',
 								JSON.stringify({
 									name: route.params.Name,

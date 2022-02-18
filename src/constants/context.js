@@ -1,6 +1,7 @@
 import React, { createContext, useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { store } from '../constants/firebase';
+import * as SecureStore from 'expo-secure-store';
 
 export const AuthContext = createContext({});
 export const AuthProvider = ({ children }) => {
@@ -18,21 +19,35 @@ export const AuthProvider = ({ children }) => {
 	// 	}
 	// }, [user]);
 	useEffect(() => {
-		AsyncStorage.getItem('userData').then((value) => {
+		SecureStore.getItemAsync('userData').then((value) => {
 			// console.log(value);
 			if (value) {
 				setUser(JSON.parse(value));
 				// console.log('Get User: ', user == null, value == 'null');
 			}
 		});
-		AsyncStorage.getItem('userDetails').then((value) => {
+		SecureStore.getItemAsync('userDetails').then((value) => {
 			// console.log(value);
 			if (value) {
 				setUserDetails(JSON.parse(value));
-				// console.log(userDetails);
-				// console.log('Get UserDetails: ', userDetails == null, value == 'null');
+				// console.log('Get User: ', user == null, value == 'null');
 			}
 		});
+		// AsyncStorage.getItem('userData').then((value) => {
+		// 	// console.log(value);
+		// 	if (value) {
+		// 		setUser(JSON.parse(value));
+		// 		// console.log('Get User: ', user == null, value == 'null');
+		// 	}
+		// });
+		// AsyncStorage.getItem('userDetails').then((value) => {
+		// 	// console.log(value);
+		// 	if (value) {
+		// 		setUserDetails(JSON.parse(value));
+		// 		// console.log(userDetails);
+		// 		// console.log('Get UserDetails: ', userDetails == null, value == 'null');
+		// 	}
+		// });
 	}, []);
 
 	return (

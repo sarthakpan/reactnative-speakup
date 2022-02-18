@@ -57,6 +57,17 @@ const TaskStackScreen = () => (
 const SearchStackScreen = () => (
 	<SearchStack.Navigator>
 		<SearchStack.Screen name={ROUTES.Search} component={SearchScreen} options={{ title: 'Diagnosis' }} />
+		<SearchStack.Screen name={ROUTES.Task} component={TaskScreen} options={{ title: 'Task List' }} />
+		<SearchStack.Screen
+			name={ROUTES.TaskAudio}
+			component={TaskAudioScreen}
+			options={({ route }) => ({ title: route.params.t.Title })}
+		/>
+		<SearchStack.Screen
+			name={ROUTES.TaskVideo}
+			component={TaskVideoScreen}
+			options={({ route }) => ({ title: route.params.t.Title })}
+		/>
 	</SearchStack.Navigator>
 );
 const HistoryStackScreen = () => (
@@ -96,7 +107,7 @@ const AppStack = () => {
 				}}
 			/>
 
-			<Tabs.Screen
+			{/* <Tabs.Screen
 				name={ROUTES.Task + 'Tab'}
 				component={TaskStackScreen}
 				options={{
@@ -109,7 +120,7 @@ const AppStack = () => {
 						/> //document_scanner
 					),
 				}}
-			/>
+			/> */}
 
 			<Tabs.Screen
 				name={ROUTES.Search + 'Tab'}
@@ -121,7 +132,7 @@ const AppStack = () => {
 					),
 				}}
 			/>
-			<Tabs.Screen
+			{/* <Tabs.Screen
 				name={ROUTES.History + 'Tab'}
 				component={HistoryStackScreen}
 				options={{
@@ -130,7 +141,7 @@ const AppStack = () => {
 						<Icon type="material-icons" name="history" color={focused ? COLORS.GREEN : COLORS.GREY} />
 					),
 				}}
-			/>
+			/> */}
 			<Tabs.Screen
 				name={ROUTES.Profile + 'Tab'}
 				component={ProfileStackScreen}

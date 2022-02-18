@@ -3,13 +3,14 @@ import "firebase/compat/auth";
 import "firebase/compat/firestore";
 
 export const firebaseConfig = {
-	apiKey: "AIzaSyDvAlB0P41VYFiYCY601qN-Sl1Q6vxqhWY",
-	authDomain: "speakup-3e376.firebaseapp.com",
-	projectId: "speakup-3e376",
-	storageBucket: "speakup-3e376.appspot.com",
-	messagingSenderId: "204489533421",
-	appId: "1:204489533421:web:26aafbc43c88271e0ea9e4",
-	measurementId: "G-P3LZRRQ5V4",
+	// apiKey: "AIzaSyDvAlB0P41VYFiYCY601qN-Sl1Q6vxqhWY",
+	apiKey: 'AIzaSyBOltZT1V-R6F8jo8hGmVf78ShKViWZTaI',
+	authDomain: 'speakup-3e376.firebaseapp.com',
+	projectId: 'speakup-3e376',
+	storageBucket: 'speakup-3e376.appspot.com',
+	messagingSenderId: '204489533421',
+	appId: '1:204489533421:web:26aafbc43c88271e0ea9e4',
+	measurementId: 'G-P3LZRRQ5V4',
 };
 
 let app;

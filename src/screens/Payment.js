@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { StyleSheet } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 import ScreenContainer from '../screens/ScreenContainer';
 import { WebView } from 'react-native-webview';
 import COLORS from '../constants/colors';
@@ -42,38 +42,44 @@ const PaymentScreen = ({ navigation, route }) => {
 				style={styles.container}
 				onMessage={(e) => {
 					const paymentResponse = JSON.parse(e.nativeEvent.data);
-					console.log(paymentResponse['razorpay_payment_id']);
-					store
-						.collection('appointments')
-						.add({
-							deptName: bookingDetails.deptName,
-							docName: bookingDetails.docName,
-							docId: bookingDetails.docId,
-							aptTime: bookingDetails.aptTime,
-							userId: bookingDetails.userId,
-							paymentId: paymentResponse['razorpay_payment_id'],
-						})
-						.then((ref) => {
-							console.log('Appointment Id', ref.id);
-							store
-								.collection('users')
-								.doc(bookingDetails.userId)
-								.update({
-									appointment: firebase.firestore.FieldValue.arrayUnion(
-										store.doc('appointments/' + ref.id)
-									),
-								});
-							store
-								.collection('users')
-								.doc(bookingDetails.userId)
-								.get()
-								.then((res) => {
-									setUserDetails(res.data());
-									// console.log(userDetails);
-								});
+					
+					console.log(paymentResponse);
+					if (paymentResponse['razorpay_payment_id']) {
+						store
+							.collection('appointments')
+							.add({
+								deptName: bookingDetails.deptName,
+								docName: bookingDetails.docName,
+								docId: bookingDetails.docId,
+								aptTime: bookingDetails.aptTime,
+								userId: bookingDetails.userId,
+								paymentId: paymentResponse['razorpay_payment_id'],
+							})
+							.then((ref) => {
+								console.log('Appointment Id', ref.id);
+								store
+									.collection('users')
+									.doc(bookingDetails.userId)
+									.update({
+										appointment: firebase.firestore.FieldValue.arrayUnion(
+											store.doc('appointments/' + ref.id)
+										),
+									});
+								store
+									.collection('users')
+									.doc(bookingDetails.userId)
+									.get()
+									.then((res) => {
+										setUserDetails(res.data());
+										// console.log(userDetails);
+									});
 
-							navigation.navigate(ROUTES.Dashboard);
-						});
+								navigation.navigate(ROUTES.Dashboard);
+							});
+					}
+					else{
+						Alert.alert("Payment Failed");
+					}
 				}}
 				source={{
 					html: `<script src="https://checkout.razorpay.com/v1/checkout.js"></script>

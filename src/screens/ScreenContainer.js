@@ -8,10 +8,12 @@ const ScreenContainer = ({ children }) => (
 	</View>
 );
 
-export default ScreenContainer
+export default ScreenContainer;
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
-})
+	container: {
+		flex: 1,
+		// backgroundColor: 'white',
+		// backgroundColor: "#848688"
+	},
+});

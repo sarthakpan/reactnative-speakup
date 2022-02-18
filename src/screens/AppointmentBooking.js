@@ -67,6 +67,7 @@ const AppointmentBookingScreen = ({ navigation }) => {
 						each.get().then((val) => {
 							// setDoctors([...doctors, { dept: dept.id, doctors: val.data() }]);
 							const temp = val.data();
+							// console.log(val.data());
 							temp['id'] = val.id;
 							doctorList.push(temp);
 							// console.log(dept.id, val.data());
@@ -234,26 +235,28 @@ const AppointmentBookingScreen = ({ navigation }) => {
 	return (
 		<ScreenContainer>
 			<View style={styles.container}>
-				<Dropdown
-					style={styles.dropdown}
-					placeholderStyle={styles.placeholderStyle}
-					selectedTextStyle={styles.selectedTextStyle}
-					inputSearchStyle={styles.inputSearchStyle}
-					data={doctors}
-					search
-					maxHeight={300}
-					labelField="dept"
-					valueField="dept"
-					placeholder="Department"
-					searchPlaceholder="Search..."
-					value={dept}
-					onChange={(item) => {
-						setDept(item.dept);
-						setDocName(null);
-						setDateOfApt(null);
-						setTimeOfApt(null);
-					}}
-				/>
+				<View>
+					<Dropdown
+						style={styles.dropdown}
+						placeholderStyle={styles.placeholderStyle}
+						selectedTextStyle={styles.selectedTextStyle}
+						inputSearchStyle={styles.inputSearchStyle}
+						data={doctors}
+						search
+						maxHeight={300}
+						labelField="dept"
+						valueField="dept"
+						placeholder="Department"
+						searchPlaceholder="Search..."
+						value={dept}
+						onChange={(item) => {
+							setDept(item.dept);
+							setDocName(null);
+							setDateOfApt(null);
+							setTimeOfApt(null);
+						}}
+					/>
+				</View>
 				<Dropdown
 					style={styles.dropdown}
 					placeholderStyle={styles.placeholderStyle}
@@ -306,7 +309,7 @@ const AppointmentBookingScreen = ({ navigation }) => {
 				{docName && (
 					<View style={[styles.docInfoCard, styles.elevation]}>
 						<LinearGradient
-							colors={['#1ee697', '#6bd1a9', '#00c778']}
+							colors={['#66a1e3', '#5a8be6', '#3862f0']}
 							start={{ x: 0, y: 1 }}
 							end={{ x: 1, y: 0 }}
 							style={styles.background}
@@ -326,8 +329,8 @@ const AppointmentBookingScreen = ({ navigation }) => {
 								}}
 							/>
 							<View style={{ marginLeft: 25 }}>
-								<Text style={{ fontWeight: 'bold' }}>Dr. {docInfo.Name}</Text>
-								<Text>{docInfo.Degree}</Text>
+								<Text style={{ fontWeight: 'bold', color: 'white' }}>Dr. {docInfo.Name}</Text>
+								<Text style={{ color: 'white' }}>{docInfo.Degree}</Text>
 								<StarRating
 									disabled={true}
 									maxStars={5}
@@ -342,9 +345,9 @@ const AppointmentBookingScreen = ({ navigation }) => {
 									halfStarColor={COLORS.RED}
 									iconSet={'Ionicons'}
 								/>
-								<Text>Experience: 10 yrs</Text>
-								<View style={{}}>
-									<Text>Fees: ₹{docInfo.Fee / 100}</Text>
+								<Text style={{ color: 'white' }}>Experience: 10 yrs</Text>
+								<View>
+									<Text style={{ color: 'white' }}>Fees: ₹{docInfo.Fee / 100}</Text>
 								</View>
 							</View>
 						</View>

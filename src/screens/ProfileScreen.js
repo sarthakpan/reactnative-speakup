@@ -12,6 +12,7 @@ import * as FileSystem from 'expo-file-system';
 import { store } from '../constants/firebase';
 import { download } from '../constants/headless';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store';
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
@@ -64,14 +65,83 @@ const ProfileScreen = ({ navigation }) => {
 		auth.signOut().then(() => {
 			console.log('User signed out!');
 
-			AsyncStorage.removeItem('userData');
-			AsyncStorage.removeItem('userDetails');
+			// AsyncStorage.removeItem('userData');
+			// AsyncStorage.removeItem('userDetails');
+			SecureStore.deleteItemAsync('userData');
+			SecureStore.deleteItemAsync('userDetails');
 
 			setLoggedin(false);
 			setUserDetails(null);
 			setUser(null);
 		});
 
+	const addDept = () => {
+		store
+			.collection('departments')
+			.doc('Voice Problem')
+			// .collection('doctors')
+			.set({
+				doctor: [store.doc('doctors/niItoc97qnFj4incoS6T'), store.doc('doctors/NiV64eZSxIxQvgbnnD34')],
+				tasks: [
+					{
+						index: '1',
+						doctor_name: 'Dr Li Kung',
+						duration: '4 mins',
+						details: 'lorem dummy',
+						status: 'In Progress',
+						Title: 'Task1: Dr Li Kung',
+						Url: `${FileSystem.cacheDirectory}test.mp4`,
+						Instructions: '1. Abcd\n2. Pqrs\n3. Xyz',
+						badge_status: 'warning',
+						color_id: 'yellow',
+						type: 'video',
+					},
+					{
+						index: '2',
+						doctor_name: 'Dr Li Kung',
+						duration: '40 mins',
+						details: 'habi jabi',
+						status: 'Not Started',
+						Title: 'Task2: Dr Li Kung',
+						Url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+						Thumbnail: 'https://imgsv.imaging.nikon.com/lineup/dslr/df/img/sample/img_01.jpg',
+						Instructions: '1. Abcd\n2. Pqrs\n3. Xyz',
+						badge_status: 'error',
+						color_id: 'red',
+						type: 'audio',
+					},
+					{
+						index: '3',
+						doctor_name: 'Dr Li Kung',
+						duration: '40 mins',
+						details: 'habi jabi',
+						status: 'Completed',
+						Title: 'Task3: Dr Li Kung',
+						Url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+						Thumbnail: 'https://imgsv.imaging.nikon.com/lineup/dslr/df/img/sample/img_01.jpg',
+						Instructions: '1. Abcd\n2. Pqrs\n3. Xyz',
+						badge_status: 'success',
+						color_id: 'green',
+						type: 'audio',
+					},
+					{
+						index: '4',
+						doctor_name: 'Dr Li Kung',
+						duration: '400 mins',
+						details: 'habi jabi',
+						status: 'Not Started',
+						Title: 'Task4: Dr Li Kung',
+						Url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+						Thumbnail: 'https://imgsv.imaging.nikon.com/lineup/dslr/df/img/sample/img_01.jpg',
+						Instructions: '1. Abcd\n2. Pqrs\n3. Xyz',
+						badge_status: 'error',
+						color_id: 'red',
+						type: 'audio',
+					},
+				],
+			});
+		console.log('Dept Added');
+	};
 	const addDoctor = () => {
 		store
 			// .collection('departments')
@@ -98,7 +168,7 @@ const ProfileScreen = ({ navigation }) => {
 					let doc = dept.data();
 					doc.doctor.forEach((each) => {
 						each.get().then((val) => {
-							console.log(dept.id,val.data());
+							console.log(dept.id, val.data());
 						});
 					});
 				});
@@ -157,6 +227,18 @@ const ProfileScreen = ({ navigation }) => {
 							<ListItem.Title>Clear Storage</ListItem.Title>
 						</ListItem.Content>
 					</ListItem>
+					{/* <ListItem bottomDivider onPress={addDept}>
+						<BaseIcon
+							containerStyle={{ backgroundColor: '#AA00AA' }}
+							icon={{
+								type: 'font-awesome-5',
+								name: 'plus',
+							}}
+						/>
+						<ListItem.Content>
+							<ListItem.Title>Add Dept</ListItem.Title>
+						</ListItem.Content>
+					</ListItem> */}
 					{/* <ListItem bottomDivider onPress={addDoctor}>
 						<BaseIcon
 							containerStyle={{ backgroundColor: '#AA00AA' }}
