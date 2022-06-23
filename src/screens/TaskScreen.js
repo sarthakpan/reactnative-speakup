@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { TextBase, TouchableOpacity } from 'react-native';
+import { TouchableOpacity, TouchableHighlight } from 'react-native';
 import { StyleSheet, Text, View } from 'react-native';
 import { Card, Badge } from 'react-native-elements';
 import ROUTES from '../constants/routes';
@@ -113,6 +113,14 @@ const TaskScreen = ({ navigation, route }) => {
 					</TouchableOpacity>
 				);
 			})}
+			<TouchableHighlight
+				style={styles.button}
+				onPress={() => {
+					navigation.navigate(ROUTES.Booking);
+				}}
+			>
+				<Text style={styles.buttonText}>Book a Consultant</Text>
+			</TouchableHighlight>
 		</ScreenContainer>
 	);
 };
@@ -122,5 +130,18 @@ export default TaskScreen;
 const styles = StyleSheet.create({
 	container: {
 		flex: 1,
+	},
+	buttonText: {
+		color: COLORS.WHITE,
+		fontSize: 18,
+	},
+	button: {
+		position: 'absolute',
+		bottom: 0,
+		alignItems: 'center',
+		justifyContent: 'center',
+		backgroundColor: COLORS.GREEN,
+		width: '100%',
+		height: 50,
 	},
 });

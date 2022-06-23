@@ -15,6 +15,8 @@ import COLORS from '../constants/colors';
 import EditProfileScreen from '../screens/EditProfileScreen';
 import AppointmentBookingScreen from '../screens/AppointmentBooking';
 import PaymentScreen from '../screens/Payment';
+import TransactionScreen from '../screens/TransactionScreen';
+import VideoCallScreen from '../screens/VideoCallScreen';
 
 const Tabs = createBottomTabNavigator();
 const HomeStack = createStackNavigator();
@@ -31,11 +33,13 @@ const DashboardStackScreen = () => (
 			component={AppointmentBookingScreen}
 			options={{ title: 'Appointment Booking' }}
 		/>
+		<HomeStack.Screen name={ROUTES.Payment} component={PaymentScreen} options={{ title: ROUTES_TITLE.Payment }} />
 		<HomeStack.Screen
-			name={ROUTES.Payment}
-			component={PaymentScreen}
-			options={{ title: ROUTES_TITLE.Payment }}
+			name={ROUTES.Transaction}
+			component={TransactionScreen}
+			options={{ title: ROUTES_TITLE.Transaction }}
 		/>
+		{/* <HomeStack.Screen name={ROUTES.VideoCall} component={VideoCallScreen} /> */}
 	</HomeStack.Navigator>
 );
 

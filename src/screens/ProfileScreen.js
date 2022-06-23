@@ -72,7 +72,7 @@ const ProfileScreen = ({ navigation }) => {
 
 			setLoggedin(false);
 			setUserDetails(null);
-			setUser(null);
+			// setUser(null);
 		});
 
 	const addDept = () => {
@@ -81,62 +81,21 @@ const ProfileScreen = ({ navigation }) => {
 			.doc('Voice Problem')
 			// .collection('doctors')
 			.set({
-				doctor: [store.doc('doctors/niItoc97qnFj4incoS6T'), store.doc('doctors/NiV64eZSxIxQvgbnnD34')],
+				doctor: [store.doc('doctors/cR35Z4prfZrTxMSQ6gMi')],
 				tasks: [
 					{
 						index: '1',
-						doctor_name: 'Dr Li Kung',
+						doctor_name: 'General',
 						duration: '4 mins',
-						details: 'lorem dummy',
+						details: 'Excersise',
 						status: 'In Progress',
-						Title: 'Task1: Dr Li Kung',
-						Url: `${FileSystem.cacheDirectory}test.mp4`,
-						Instructions: '1. Abcd\n2. Pqrs\n3. Xyz',
+						Title: 'Task1: General',
+						Url: 'big_buck_bunny.mp4',
+						Instructions:
+							'General Awareness\n\t1.\tTry to understand & avoid consciously Vocal Abuse, Vocal Misuse & Vocal Overuse\n\t\tA.\tVocal Abuse – Shouting, coughing (Habit), smoking & constant clearing of throat etc.\n\t\tB.\tVocal Misuse – Speaking too loudly &/at an abnormally high or low pitch.\n\t\tC.\tVocal Overuse – Prolonged period of Speaking &/ consistence of abuse & misuse.\n\t2.\tMedical issues\n\t\tA.\tAcidity if any\n\t\tB.\tThyroid it any\n\t\tC.\tInjury or surgical issue\n\t\tD.\tDryness of mouth\n3.\tBreathing – Anxiety, short breathing may create stress to voice\n\t- Need to be calm during speaking\n4.\tVery fast speaking habit may create voice problem occasionally  \n5.\tIn combination of 2-3 factors, may exaggerate voice problem faster.\n\nActivities\n\t1.\tBreathing Ex practice\n\tDeep Breath  Hold  Exhale calmly\n\t2.\tTry to avoid abuse, misuse & overuse situation.\n\t3.\tTry to correct out Medical issues.\n\t4.\tTake sips of water in between conversation (need to hydrate properly)\n\t5.\tSpeak in slow pace & in short sentence length.\n\t6.\tAvoid excessive speaking (Speech Rest)\n\t7.\tMay use other forms of Communication\n\tLike,\n\t\t• Bell to call someone.\n\t\t• Righting pad / notepad in apps to express needs\n\t\t• Gestures etc.',
 						badge_status: 'warning',
 						color_id: 'yellow',
 						type: 'video',
-					},
-					{
-						index: '2',
-						doctor_name: 'Dr Li Kung',
-						duration: '40 mins',
-						details: 'habi jabi',
-						status: 'Not Started',
-						Title: 'Task2: Dr Li Kung',
-						Url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
-						Thumbnail: 'https://imgsv.imaging.nikon.com/lineup/dslr/df/img/sample/img_01.jpg',
-						Instructions: '1. Abcd\n2. Pqrs\n3. Xyz',
-						badge_status: 'error',
-						color_id: 'red',
-						type: 'audio',
-					},
-					{
-						index: '3',
-						doctor_name: 'Dr Li Kung',
-						duration: '40 mins',
-						details: 'habi jabi',
-						status: 'Completed',
-						Title: 'Task3: Dr Li Kung',
-						Url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
-						Thumbnail: 'https://imgsv.imaging.nikon.com/lineup/dslr/df/img/sample/img_01.jpg',
-						Instructions: '1. Abcd\n2. Pqrs\n3. Xyz',
-						badge_status: 'success',
-						color_id: 'green',
-						type: 'audio',
-					},
-					{
-						index: '4',
-						doctor_name: 'Dr Li Kung',
-						duration: '400 mins',
-						details: 'habi jabi',
-						status: 'Not Started',
-						Title: 'Task4: Dr Li Kung',
-						Url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
-						Thumbnail: 'https://imgsv.imaging.nikon.com/lineup/dslr/df/img/sample/img_01.jpg',
-						Instructions: '1. Abcd\n2. Pqrs\n3. Xyz',
-						badge_status: 'error',
-						color_id: 'red',
-						type: 'audio',
 					},
 				],
 			});
@@ -148,7 +107,7 @@ const ProfileScreen = ({ navigation }) => {
 			// .doc('General Surgery')
 			.collection('doctors')
 			.add({
-				Name: 'Jahar Majumdar',
+				Name: 'Abhishek Choudhary',
 				Degree: 'MBBS',
 				Available: {
 					Wed: ['12:30', '12:45', '13:00', '13:15'],
@@ -250,8 +209,8 @@ const ProfileScreen = ({ navigation }) => {
 						<ListItem.Content>
 							<ListItem.Title>Add Doctor</ListItem.Title>
 						</ListItem.Content>
-					</ListItem>
-					<ListItem bottomDivider onPress={showDoctors}>
+						</ListItem> */}
+					{/* <ListItem bottomDivider onPress={showDoctors}>
 						<BaseIcon
 							containerStyle={{ backgroundColor: '#AA00AA' }}
 							icon={{
@@ -261,6 +220,18 @@ const ProfileScreen = ({ navigation }) => {
 						/>
 						<ListItem.Content>
 							<ListItem.Title>Show Doctor</ListItem.Title>
+						</ListItem.Content>
+					</ListItem> */}
+					{/* <ListItem bottomDivider onPress={navigation.navigate(ROUTES.VideoCall)}>
+						<BaseIcon
+							containerStyle={{ backgroundColor: '#AA00AA' }}
+							icon={{
+								type: 'font-awesome-5',
+								name: 'plus',
+							}}
+						/>
+						<ListItem.Content>
+							<ListItem.Title>Video Call</ListItem.Title>
 						</ListItem.Content>
 					</ListItem> */}
 					<ListItem

@@ -92,7 +92,7 @@ const DashboardScreen = ({ navigation }) => {
 							if (value.dept == 'Medicine') {
 								dots.push(Accute);
 							}
-							if (value.dept == 'New Consult') {
+							else {
 								dots.push(NewConsult);
 							}
 						});
@@ -260,6 +260,7 @@ const DashboardScreen = ({ navigation }) => {
 			<TouchableOpacity
 				onPress={() => {
 					navigation.navigate(ROUTES.Booking);
+					// navigation.navigate(ROUTES.VideoCall);
 				}}
 				style={{
 					position: 'absolute',

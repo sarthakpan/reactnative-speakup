@@ -14,8 +14,8 @@ import { AuthContext } from '../constants/context';
 import COLORS from '../constants/colors';
 import ROUTES from '../constants/routes';
 import { Dimensions } from 'react-native';
-import { auth, firebaseConfig, store } from '../constants/firebase';
-import { FirebaseRecaptchaVerifierModal } from 'expo-firebase-recaptcha';
+import { auth, firebaseConfig, store, app } from '../constants/firebase';
+import { FirebaseRecaptchaVerifierModal, FirebaseRecaptchaBanner } from 'expo-firebase-recaptcha';
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
 
@@ -24,6 +24,7 @@ const LoginScreen = ({ navigation }) => {
 	const [countrycode, onChangeCountryCode] = useState('+91');
 	const { setConfirm } = useContext(AuthContext);
 	const recaptchaVerifier = useRef(null);
+	const attemptInvisibleVerification = true;
 
 	const validatePhoneNumber = (phone) => {
 		var regexp = /^\+[0-9]?()[0-9](\s|\S)(\d[0-9]{8,16})$/;
@@ -86,16 +87,26 @@ const LoginScreen = ({ navigation }) => {
 					</View>
 					{/* {console.log(number)} */}
 				</View>
+				{/* <View> */}
+				<FirebaseRecaptchaVerifierModal
+					ref={recaptchaVerifier}
+					firebaseConfig={app.options}
+					attemptInvisibleVerification={attemptInvisibleVerification}
+					androidHardwareAccelerationDisabled={true}
+				/>
+
 				<TouchableOpacity onPress={() => login(countrycode + number)} style={styles.LoginButton}>
-					<FirebaseRecaptchaVerifierModal ref={recaptchaVerifier} firebaseConfig={firebaseConfig} />
 					<Text style={styles.LoginText}>Login</Text>
 				</TouchableOpacity>
+				{/* </View> */}
+
 				<View style={styles.containerBottom}>
 					<Text style={styles.textLight}>Don't have an account?</Text>
 					<TouchableOpacity onPress={() => navigation.navigate(ROUTES.Register)} style={styles.SignupButton}>
 						<Text style={styles.LoginText}>SignUp</Text>
 					</TouchableOpacity>
 				</View>
+				{attemptInvisibleVerification && <FirebaseRecaptchaBanner />}
 			</KeyboardAvoidingView>
 		</ScreenContainer>
 	);

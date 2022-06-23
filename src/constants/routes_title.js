@@ -9,7 +9,8 @@ export default ROUTES_TITLE = {
     Profile: "Profile",
     Verify: "Verify",
     EditProfile: "Edit Profile",
-    Payment: "Payment"
+    Payment: "Payment",
+    Transaction: "Payment Status"
   }
   
   

@@ -357,17 +357,17 @@ const AppointmentBookingScreen = ({ navigation }) => {
 				<TouchableOpacity
 					style={styles.button}
 					onPress={() => {
-						console.log(
-							dept,
-							docInfo.Name,
-							docInfo.id,
-							docInfo.Fee,
-							aptTimestamp,
-							user.user.uid,
-							userDetails.name,
-							userDetails.phone,
-							userDetails.email
-						);
+						// console.log(
+						// 	dept,
+						// 	docInfo.Name,
+						// 	docInfo.id,
+						// 	docInfo.Fee,
+						// 	aptTimestamp,
+						// 	user.user.uid,
+						// 	userDetails.name,
+						// 	userDetails.phone,
+						// 	userDetails.email
+						// );
 						if (dept && docName && aptTimestamp) {
 							navigation.navigate(ROUTES.Payment, {
 								bookingDetails: {

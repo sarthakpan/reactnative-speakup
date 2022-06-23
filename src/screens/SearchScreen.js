@@ -30,7 +30,7 @@ const DATA = [
 	{
 		id: '6',
 		title: 'Articulation Error',
-	},
+	}
 ];
 
 const SearchScreen = ({ navigation }) => {

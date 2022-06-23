@@ -1,13 +1,5 @@
 import React, { useState,useRef } from "react";
-import {
-	StyleSheet,
-	Text,
-	View,
-	Image,
-	SafeAreaView,
-	TouchableOpacity,
-    Button
-} from "react-native";
+import { StyleSheet, Text, View, Image, SafeAreaView, TouchableOpacity, Button, ScrollView } from 'react-native';
 // import Slider from "react-native-slider";
 import { Video } from "expo-av";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
@@ -100,10 +92,10 @@ const TaskAudioScreen = ({ route }) => {
 					<FontAwesome name="forward" size={20} color="#93A8B3" />
 				</TouchableOpacity>
 			</View>
-			<View style={styles.titleContainer}>
+			<ScrollView style={styles.titleContainer}>
 				<Text style={[styles.text, { fontSize: 18 }]}>Instructions:-</Text>
-				<Text style={styles.textLight}>{route.params.t.Instructions}</Text>
-			</View>
+				<Text style={styles.instructions}>{route.params.t.Instructions}</Text>
+			</ScrollView>
 		</SafeAreaView>
 	);
 };
@@ -114,26 +106,26 @@ const styles = StyleSheet.create({
 		flex: 1,
 	},
 	textLight: {
-		color: "#B6B7BF",
+		color: '#B6B7BF',
 	},
 	text: {
-		color: "#8E97A6",
+		color: '#8E97A6',
 	},
 	titleContainer: { marginLeft: 15, marginTop: 20 },
 	textDark: {
-		color: "#3D425C",
+		color: '#3D425C',
 	},
 	buttonContainer: {
-		flexDirection: "row",
-		justifyContent: "center",
-		alignItems: "center",
-        padding:10
+		flexDirection: 'row',
+		justifyContent: 'center',
+		alignItems: 'center',
+		padding: 10,
 	},
 	coverContainer: {
 		marginTop: 32,
 		width: 250,
 		// height: 250,
-		shadowColor: "#5D3F6A",
+		shadowColor: '#5D3F6A',
 		shadowOffset: { height: 15 },
 		shadowRadius: 8,
 		shadowOpacity: 0.3,
@@ -154,36 +146,40 @@ const styles = StyleSheet.create({
 	track: {
 		height: 5,
 		borderRadius: 1,
-		backgroundColor: "#FFF",
+		backgroundColor: '#FFF',
 	},
 	thumb: {
 		width: 10,
 		height: 10,
-		backgroundColor: "#3D425C",
+		backgroundColor: '#3D425C',
 	},
 	timeStamp: {
 		fontSize: 11,
-		fontWeight: "500",
+		fontWeight: '500',
 	},
 	seekbar: { margin: 32 },
 	inprogress: {
 		marginTop: -12,
-		flexDirection: "row",
-		justifyContent: "space-between",
+		flexDirection: 'row',
+		justifyContent: 'space-between',
 	},
-	trackname: { alignItems: "center", marginTop: 32 },
+	trackname: { alignItems: 'center', marginTop: 32 },
 	playButtonContainer: {
-		backgroundColor: "#FFF",
-		borderColor: "rgba(93, 63, 106, 0.2)",
+		backgroundColor: '#FFF',
+		borderColor: 'rgba(93, 63, 106, 0.2)',
 		borderWidth: 8,
 		width: 64,
 		height: 64,
 		borderRadius: 32,
-		alignItems: "center",
-		justifyContent: "center",
+		alignItems: 'center',
+		justifyContent: 'center',
 		marginHorizontal: 16,
-		shadowColor: "#5D3F6A",
+		shadowColor: '#5D3F6A',
 		shadowRadius: 30,
 		shadowOpacity: 0.5,
+	},
+	instructions: {
+		color: '#8E97A6',
+		fontSize: 18,
 	},
 });

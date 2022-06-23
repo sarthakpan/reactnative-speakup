@@ -1,14 +1,8 @@
 import * as React from "react";
-import {
-	StyleSheet,
-	Text,
-	View,
-	Dimensions,
-	TouchableOpacity,
-} from "react-native";
+import { StyleSheet, Text, View, Dimensions, TouchableOpacity, ScrollView } from 'react-native';
 import { Video } from "expo-av";
 import { Icon } from "react-native-elements";
-// import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system';
 
 // const data = {
 // 	Title: 'Task1: Dr Li Kung',
@@ -23,7 +17,7 @@ const TaskVideoScreen = ({ route }) => {
 	const [mute, setMute] = React.useState(false);
 	const [loop, setLoop] = React.useState(false);
 
-	// console.log(status.isMuted);
+	// console.log(FileSystem.cacheDirectory + route.params.t.Url);
 	return (
 		<View style={styles.container}>
 			{/* <Text style={styles.Title}>{route.params.t.Title}</Text> */}
@@ -32,7 +26,7 @@ const TaskVideoScreen = ({ route }) => {
 				ref={video}
 				style={styles.video}
 				source={{
-					uri: route.params.t.Url,
+					uri: FileSystem.cacheDirectory + route.params.t.Url,
 				}}
 				useNativeControls
 				resizeMode="contain"
@@ -48,9 +42,11 @@ const TaskVideoScreen = ({ route }) => {
 					<Icon type="material-icons-round" name="loop" color={loop ? '#000000' : '#808080'} />
 				</TouchableOpacity>
 			</View>
+			<ScrollView>
 			<Text style={styles.head}>Instructions:-</Text>
 			<Text style={styles.instructions}>{route.params.t.Instructions}</Text>
-			<Text>{route.params.t.doctor_name}</Text>
+			{/* <Text>{route.params.t.doctor_name}</Text> */}
+			</ScrollView>
 		</View>
 	);
 };
@@ -80,6 +76,7 @@ const styles = StyleSheet.create({
 	},
 	instructions: {
 		color: "#8E97A6",
+		fontSize: 18
 	},
 	buttonsContainer: {
 		flexDirection: "row",

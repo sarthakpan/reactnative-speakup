@@ -32,8 +32,9 @@ const RootStackScreen = () => {
 	const { user, userDetails, setLoggedin,loggedIn } = useContext(AuthContext);
 	
 	auth.onAuthStateChanged((usr) => {
-		// console.log("Details: ",usr==null);
-		// console.log("User: ",user==null);
+		// console.log("Details: ",usr);
+		// console.log("User: ",user);
+		// console.log("UserDetails: ",userDetails);
 		if (userDetails && user != null) {
 			setLoggedin(true);
 		} else {
